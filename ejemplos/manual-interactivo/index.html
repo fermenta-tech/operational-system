@@ -2278,6 +2278,68 @@
       gap: 8px;
     }
 
+    .inline-paste-figure {
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .inline-paste-figure.align-left { align-items: flex-start; }
+    .inline-paste-figure.align-center { align-items: center; }
+    .inline-paste-figure.align-right { align-items: flex-end; }
+
+    .inline-paste-figure img {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      max-height: var(--media-max-h, 320px);
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--card-border, #e2e8f0);
+    }
+
+    .compose-paste-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .compose-table-wrap table {
+      width: 100%;
+    }
+
+    .compose-table-wrap th,
+    .compose-table-wrap td {
+      min-width: 72px;
+    }
+
+    .compose-table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .compose-table-tools button {
+      font-size: 11px;
+      padding: 4px 10px;
+    }
+
+    .compose-img-align {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .compose-img-align button.on {
+      border-color: var(--accent, #c45c26);
+      color: var(--accent, #c45c26);
+    }
+
     .compose-media-tools {
       display: grid;
       gap: 8px;
@@ -3583,11 +3645,43 @@
       return `<figure class="video">${body}<figcaption>${title}. Replace with plant footage in Admin mode.</figcaption></figure>`;
     }
 
+    function renderInlineImage(block, bi) {
+      const align = block.align || "center";
+      const h = block.mediaMaxHeight || 320;
+      const sizeStyle = mediaMaxHeightStyle(h);
+      const safeSrc = String(block.src || "").replace(/"/g, "&quot;");
+      const fig = block.src
+        ? `<img src="${safeSrc}" alt="${esc(block.caption || "Imagen")}" style="${sizeStyle}" />`
+        : `<div class="callout">Pega una imagen con Ctrl+V (Cmd+V) sobre la slide.</div>`;
+      const cap = block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : "";
+      if (!state.compose) {
+        return `<figure class="inline-paste-figure align-${esc(align)}" style="${sizeStyle}">${fig}${cap}</figure>`;
+      }
+      return `<div class="compose-media-item">
+        <figure class="inline-paste-figure align-${esc(align)}" style="${sizeStyle}">${fig}${cap}</figure>
+        <div class="compose-media-tools" contenteditable="false">
+          <p class="compose-paste-hint">Ctrl+V / Cmd+V en la slide para pegar otra imagen al final.</p>
+          <label class="media-size-row">Alto (${h}px)
+            <input type="range" min="120" max="720" step="20" value="${h}" data-inline-image-height="${bi}" />
+          </label>
+          <div class="compose-img-align">
+            <span>Alineación:</span>
+            ${["left", "center", "right"].map(a => `<button type="button" class="btn ghost ${align === a ? "on" : ""}" data-inline-image-align="${bi}" data-align="${a}">${a === "left" ? "Izq." : a === "center" ? "Centro" : "Der."}</button>`).join("")}
+          </div>
+          <label>Leyenda
+            <input type="text" value="${esc(block.caption || "")}" data-inline-image-caption="${bi}" />
+          </label>
+          <button type="button" class="btn ghost" data-clear-inline-image="${bi}">Quitar imagen</button>
+        </div>
+      </div>`;
+    }
+
     function renderBlock(block, pageId, bi) {
-      const ed = state.admin ? ` contenteditable="true" data-inline-b="${bi}" data-inline-f="text"` : '';
+      const canInlineEdit = state.compose || state.admin;
+      const ed = canInlineEdit ? ` contenteditable="true" data-inline-b="${bi}" data-inline-f="text"` : '';
       if (block.type === "manual-html") {
-        const htmlEdit = state.admin ? ` contenteditable="true" data-inline-html="${bi}"` : "";
-        return `<section class="manual-document${state.admin ? " admin-editable" : ""}"${htmlEdit}>${block.html || ""}</section>`;
+        const htmlEdit = canInlineEdit ? ` contenteditable="true" data-inline-html="${bi}"` : "";
+        return `<section class="manual-document${canInlineEdit ? " admin-editable" : ""}"${htmlEdit}>${block.html || ""}</section>`;
       }
       if (block.type === "text") return `<p${ed}>${esc(block.text)}</p>`;
       if (block.type === "heading") {
@@ -3617,21 +3711,44 @@
       if (block.type === "warn") return `<div class="warn"${ed}>${esc(block.text)}</div>`;
       if (block.type === "ok") return `<div class="ok"${ed}>${esc(block.text)}</div>`;
       if (block.type === "list") {
-        const items = (block.items || []).map((item, n) => state.admin
+        const items = (block.items || []).map((item, n) => canInlineEdit
           ? `<li contenteditable="true" data-inline-items="${bi}" data-item-i="${n}">${esc(item)}</li>`
           : `<li>${esc(item)}</li>`).join("");
         return `<div class="card">${block.title ? `<strong>${esc(block.title)}</strong>` : ""}<ul>${items}</ul></div>`;
       }
       if (block.type === "steps") {
-        const items = (block.items || []).map((item, n) => state.admin
+        const items = (block.items || []).map((item, n) => canInlineEdit
           ? `<li contenteditable="true" data-inline-items="${bi}" data-item-i="${n}">${esc(item)}</li>`
           : `<li>${esc(item)}</li>`).join("");
         return `${block.title ? `<h3>${esc(block.title)}</h3>` : ""}<ol class="steps">${items}</ol>`;
       }
+      if (block.type === "inline-image") {
+        return renderInlineImage(block, bi);
+      }
       if (block.type === "table") {
+        if (state.compose) {
+          const headers = block.headers || ["A", "B"];
+          const rows = block.rows || [["", ""]];
+          const head = headers.map((h, ci) =>
+            `<th contenteditable="true" data-inline-table="${bi}" data-t-part="h" data-col="${ci}">${esc(h)}</th>`
+          ).join("");
+          const body = rows.map((row, ri) =>
+            `<tr>${(row || []).map((c, ci) =>
+              `<td contenteditable="true" data-inline-table="${bi}" data-t-part="cell" data-row="${ri}" data-col="${ci}">${esc(c)}</td>`
+            ).join("")}</tr>`
+          ).join("");
+          return `<div class="card compose-table-wrap" contenteditable="false">
+            <div class="compose-table-tools">
+              <button type="button" class="btn ghost" data-table-add-row="${bi}">+ Fila</button>
+              <button type="button" class="btn ghost" data-table-add-col="${bi}">+ Columna</button>
+              <span class="compose-paste-hint" style="margin:0;align-self:center">Pega con Ctrl+V desde Excel, Word, Google o web (varias tablas → varios bloques).</span>
+            </div>
+            <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+          </div>`;
+        }
         const head = (block.headers || []).map(h => `<th>${esc(h)}</th>`).join("");
-        const rows = (block.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
-        return `<div class="card"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        const rowHtml = (block.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+        return `<div class="card"><table><thead><tr>${head}</tr></thead><tbody>${rowHtml}</tbody></table></div>`;
       }
       if (block.type === "photos") {
         const items = (block.items || []).map((item, n) => {
@@ -3858,12 +3975,14 @@
         ["ok", "OK"],
         ["list", "Lista"],
         ["steps", "Pasos"],
+        ["table", "Tabla"],
         ["photos", "Foto"],
         ["videos", "Video"]
       ];
       return `<div class="compose-add">
         <span>Agregar</span>
         ${kinds.map(([type, label]) => `<button type="button" data-add-inline="${type}">${label}</button>`).join("")}
+        <span class="compose-paste-hint" style="flex-basis:100%">Imagen: Ctrl+V en la slide · Tablas: copiar (Excel, Word, web) y pegar; si hay varias tablas, se crean varios bloques</span>
         <button type="button" data-add-continuation title="Mismo título y subtítulo que esta slide">Continuación</button>
         <button type="button" data-del-slide>Quitar slide</button>
       </div>`;
@@ -4538,7 +4657,8 @@
         ok: { type, text: "Healthy condition." },
         list: { type, title: "List", items: ["Item 1", "Item 2"] },
         steps: { type, title: "Steps", items: ["Step 1", "Step 2"] },
-        table: { type, headers: ["Col A", "Col B"], rows: [["Value", "Meaning"]] },
+        table: { type, headers: ["Col A", "Col B", "Col C"], rows: [["", "", ""], ["", "", ""]] },
+        "inline-image": { type: "inline-image", src: "", caption: "", mediaMaxHeight: 320, align: "center" },
         photos: { type, items: [{ kind: "pump", caption: "Nueva foto", src: "", url: "" }] },
         videos: { type, items: [{ title: "Nuevo video", url: "", steps: ["Step 1"] }] },
         flow: { type, nodes: [{ label: "NODE", sub: "tag", detail: "Click this block." }] },
@@ -4766,6 +4886,60 @@
           block.items[index] = e.target.innerText;
           saveContent();
         }
+      } else if (e.target.matches("[data-inline-table]")) {
+        syncTableCellFromTarget(e.target);
+      } else if (e.target.matches("[data-inline-image-caption]")) {
+        const bi = Number(e.target.dataset.inlineImageCaption);
+        const block = currentPage().blocks?.[bi];
+        if (block && block.type === "inline-image") {
+          block.caption = e.target.value;
+          saveContent();
+        }
+      }
+    });
+
+    document.getElementById("main").addEventListener("input", e => {
+      const heightRange = e.target.closest("[data-inline-image-height]");
+      if (heightRange) {
+        const bi = Number(heightRange.getAttribute("data-inline-image-height"));
+        const block = currentPage().blocks?.[bi];
+        if (block && block.type === "inline-image") {
+          block.mediaMaxHeight = Number(heightRange.value);
+          const img = heightRange.closest(".compose-media-item")?.querySelector(".inline-paste-figure img");
+          const h = Math.min(720, Math.max(120, Number(heightRange.value)));
+          if (img) img.style.setProperty("--media-max-h", `${h}px`);
+          const label = heightRange.closest("label");
+          if (label) label.firstChild.textContent = `Alto (${heightRange.value}px) `;
+          saveContent();
+        }
+      }
+    });
+
+    document.getElementById("main").addEventListener("paste", e => {
+      if (!state.compose) return;
+      if (e.target.matches("input, textarea, select")) return;
+
+      const imageItem = [...(e.clipboardData?.items || [])].find(it => it.type.startsWith("image/"));
+      if (imageItem) {
+        e.preventDefault();
+        void insertPastedImageBlock(imageItem.getAsFile());
+        return;
+      }
+
+      if (e.target.closest("[data-inline-q], [data-inline-opt], [data-inline-why]")) return;
+
+      const inTableCell = e.target.matches("[data-inline-table]");
+      if (e.target.isContentEditable && !inTableCell) return;
+
+      const tables = extractTablesFromClipboard(e.clipboardData);
+      if (!tables.length) return;
+
+      e.preventDefault();
+      if (inTableCell) {
+        const bi = Number(e.target.dataset.inlineTable);
+        replaceOrMergeTableBlock(bi, tables);
+      } else {
+        insertPastedTableBlocks(tables);
       }
     });
 
@@ -4807,6 +4981,270 @@
         render();
       }
     });
+
+    function appendBlockToCurrentSlide(block) {
+      const page = currentPage();
+      page.blocks = page.blocks || [];
+      page.blocks.push(block);
+      saveContent();
+      render();
+    }
+
+    async function insertPastedImageBlock(file) {
+      if (!file) return;
+      if (!isAllowedMediaFile(file, "image")) {
+        alert("Formato de imagen no reconocido.");
+        return;
+      }
+      if (file.size > MEDIA_MAX_IMAGE_BYTES) {
+        alert(`La imagen pesa ${formatBytes(file.size)}. Máximo ${formatBytes(MEDIA_MAX_IMAGE_BYTES)}.`);
+        return;
+      }
+      try {
+        const dataUrl = await compressImageFile(file);
+        appendBlockToCurrentSlide({
+          type: "inline-image",
+          src: dataUrl,
+          caption: "",
+          mediaMaxHeight: 320,
+          align: "center"
+        });
+      } catch (err) {
+        console.error(err);
+        alert("No se pudo pegar la imagen.");
+      }
+    }
+
+    function normalizeTablePayload(headers, rows) {
+      const h = (headers || []).map(x => String(x ?? "").replace(/\s+/g, " ").trim() || "—");
+      const body = (rows || []).map(row =>
+        (row || []).map(c => String(c ?? "").replace(/\s+/g, " ").trim())
+      );
+      const cols = Math.max(h.length, ...body.map(r => r.length), 2);
+      const headersOut = h.slice();
+      while (headersOut.length < cols) headersOut.push(`Columna ${headersOut.length + 1}`);
+      const rowsOut = body.map(row => {
+        const r = row.slice();
+        while (r.length < cols) r.push("");
+        return r;
+      });
+      return { headers: headersOut, rows: rowsOut };
+    }
+
+    function parseCsvishLine(line) {
+      const out = [];
+      let cur = "";
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; continue; }
+          inQ = !inQ;
+          continue;
+        }
+        if ((ch === "," || ch === ";") && !inQ) {
+          out.push(cur.trim());
+          cur = "";
+          continue;
+        }
+        cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function plainTextToTableGrids(text) {
+      const raw = String(text || "").trim();
+      if (!raw) return [];
+      let lines = raw.split(/\r?\n/).map(l => l.replace(/\u00a0/g, " ").trim()).filter(l => l.length > 0);
+      if (!lines.length) return [];
+
+      let rows = lines.map(line => {
+        if (line.includes("\t")) return line.split("\t").map(c => c.trim());
+        return null;
+      });
+      const allTsv = rows.every(r => Array.isArray(r)) && rows.length;
+      if (!allTsv) {
+        rows = lines.map(line => parseCsvishLine(line));
+      }
+
+      const maxCols = Math.max(0, ...rows.map(r => r.length));
+      if (maxCols < 2) return [];
+
+      const grid = rows.map(r => {
+        const row = r.slice();
+        while (row.length < maxCols) row.push("");
+        return row;
+      });
+      return [grid];
+    }
+
+    function htmlTableElementToGrid(table) {
+      const grid = [];
+      const trs = table.rows?.length ? [...table.rows] : [...table.querySelectorAll("tr")];
+      if (!trs.length) return [];
+
+      trs.forEach((tr, ri) => {
+        if (!grid[ri]) grid[ri] = [];
+        let col = 0;
+        [...tr.children].forEach(cell => {
+          const tag = cell.tagName;
+          if (tag !== "TD" && tag !== "TH") return;
+          while (grid[ri][col] != null) col++;
+          const text = (cell.innerText || cell.textContent || "").replace(/\s+/g, " ").trim();
+          const rowspan = Math.max(1, parseInt(cell.getAttribute("rowspan") || "1", 10) || 1);
+          const colspan = Math.max(1, parseInt(cell.getAttribute("colspan") || "1", 10) || 1);
+          for (let r = 0; r < rowspan; r++) {
+            for (let c = 0; c < colspan; c++) {
+              const rr = ri + r;
+              if (!grid[rr]) grid[rr] = [];
+              const isPrimary = r === 0 && c === 0;
+              grid[rr][col + c] = isPrimary ? text : (text || "·");
+            }
+          }
+          col += colspan;
+        });
+      });
+
+      const maxCols = Math.max(1, ...grid.map(r => r.length));
+      return grid.map(r => {
+        const row = [];
+        for (let c = 0; c < maxCols; c++) row.push(r[c] != null ? String(r[c]) : "");
+        return row;
+      }).filter(r => r.some(cell => cell.trim().length > 0));
+    }
+
+    function gridToTablePayload(grid) {
+      if (!grid?.length) return null;
+      const maxCols = Math.max(...grid.map(r => r.length));
+      if (maxCols < 2) return null;
+      const normalized = grid.map(r => {
+        const row = r.slice();
+        while (row.length < maxCols) row.push("");
+        return row;
+      });
+      const firstRowLooksHeader = normalized[0].some(c => c.trim().length > 0);
+      if (normalized.length === 1) {
+        return normalizeTablePayload(
+          normalized[0].map((_, i) => `Columna ${i + 1}`),
+          [normalized[0]]
+        );
+      }
+      if (firstRowLooksHeader) {
+        return normalizeTablePayload(normalized[0], normalized.slice(1));
+      }
+      return normalizeTablePayload(
+        normalized[0].map((_, i) => `Columna ${i + 1}`),
+        normalized
+      );
+    }
+
+    function extractTablesFromClipboard(clipboardData) {
+      const out = [];
+      const html = clipboardData?.getData("text/html") || "";
+      if (html.trim()) {
+        try {
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const tables = [...doc.body.querySelectorAll("table")];
+          tables.forEach(table => {
+            const grid = htmlTableElementToGrid(table);
+            const payload = gridToTablePayload(grid);
+            if (payload) out.push(payload);
+          });
+        } catch (err) {
+          console.warn("clipboard html table parse failed", err);
+        }
+      }
+      if (out.length) return out;
+
+      const plain = clipboardData?.getData("text/plain") || "";
+      const grids = plainTextToTableGrids(plain);
+      grids.forEach(grid => {
+        const payload = gridToTablePayload(grid);
+        if (payload) out.push(payload);
+      });
+      return out;
+    }
+
+    function insertPastedTableBlocks(tables) {
+      const page = currentPage();
+      page.blocks = page.blocks || [];
+      tables.forEach(t => {
+        page.blocks.push({ type: "table", ...normalizeTablePayload(t.headers, t.rows) });
+      });
+      saveContent();
+      render();
+    }
+
+    function replaceOrMergeTableBlock(bi, tables) {
+      const page = currentPage();
+      const block = page.blocks?.[bi];
+      if (!block || block.type !== "table" || !tables.length) {
+        insertPastedTableBlocks(tables);
+        return;
+      }
+      const first = normalizeTablePayload(tables[0].headers, tables[0].rows);
+      block.headers = first.headers;
+      block.rows = first.rows;
+      const rest = tables.slice(1);
+      if (rest.length) {
+        const insertAt = bi + 1;
+        rest.forEach((t, i) => {
+          page.blocks.splice(insertAt + i, 0, {
+            type: "table",
+            ...normalizeTablePayload(t.headers, t.rows)
+          });
+        });
+      }
+      saveContent();
+      render();
+    }
+
+    function insertPastedTableBlock(headers, rows) {
+      insertPastedTableBlocks([{ headers, rows }]);
+    }
+
+    function tableAddRow(bi) {
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      const cols = Math.max(1, (block.headers || []).length);
+      block.rows = block.rows || [];
+      block.rows.push(Array(cols).fill(""));
+      saveContent();
+      render();
+    }
+
+    function tableAddCol(bi) {
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      block.headers = block.headers || [];
+      block.headers.push(`Col ${block.headers.length + 1}`);
+      block.rows = (block.rows || []).map(r => {
+        const row = r.slice();
+        while (row.length < block.headers.length) row.push("");
+        row.push("");
+        return row;
+      });
+      saveContent();
+      render();
+    }
+
+    function syncTableCellFromTarget(el) {
+      const bi = Number(el.dataset.inlineTable);
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      const col = Number(el.dataset.col);
+      if (el.dataset.tPart === "h") {
+        block.headers = block.headers || [];
+        block.headers[col] = el.innerText.trim();
+      } else {
+        const row = Number(el.dataset.row);
+        block.rows = block.rows || [];
+        if (!block.rows[row]) block.rows[row] = [];
+        block.rows[row][col] = el.innerText.trim();
+      }
+      saveContent();
+    }
 
     function insertSlideAfterCurrent() {
       const cur = currentPage();
@@ -5024,7 +5462,7 @@
 
     document.body.addEventListener("click", e => {
       if (state.compose) {
-        const mutates = e.target.closest("[data-preset], [data-add-inline], [data-del-inline], [data-move-block], [data-add-slide], [data-add-continuation], [data-del-slide], [data-add-q], [data-set-correct], [data-add-opt], [data-del-opt], [data-del-q], [data-equip-remove], [data-equip-slide], [data-del-toc-entry], [data-move-toc-page], [data-move-chapter], [data-move-group], [data-move-outline-page], [data-clear-photo]");
+        const mutates = e.target.closest("[data-preset], [data-add-inline], [data-del-inline], [data-move-block], [data-add-slide], [data-add-continuation], [data-del-slide], [data-add-q], [data-set-correct], [data-add-opt], [data-del-opt], [data-del-q], [data-equip-remove], [data-equip-slide], [data-del-toc-entry], [data-move-toc-page], [data-move-chapter], [data-move-group], [data-move-outline-page], [data-clear-photo], [data-table-add-row], [data-table-add-col], [data-clear-inline-image], [data-inline-image-align]");
         if (mutates) remember();
         const equipRemove = e.target.closest("[data-equip-remove]");
         if (equipRemove) {
@@ -5162,6 +5600,39 @@
           render();
           return;
         }
+        const tableAddRowBtn = e.target.closest("[data-table-add-row]");
+        if (tableAddRowBtn) {
+          e.preventDefault();
+          tableAddRow(Number(tableAddRowBtn.getAttribute("data-table-add-row")));
+          return;
+        }
+        const tableAddColBtn = e.target.closest("[data-table-add-col]");
+        if (tableAddColBtn) {
+          e.preventDefault();
+          tableAddCol(Number(tableAddColBtn.getAttribute("data-table-add-col")));
+          return;
+        }
+        const imgAlign = e.target.closest("[data-inline-image-align]");
+        if (imgAlign) {
+          e.preventDefault();
+          const bi = Number(imgAlign.getAttribute("data-inline-image-align"));
+          const block = currentPage().blocks?.[bi];
+          if (block && block.type === "inline-image") {
+            block.align = imgAlign.dataset.align || "center";
+            saveContent();
+            render();
+          }
+          return;
+        }
+        const clearInlineImg = e.target.closest("[data-clear-inline-image]");
+        if (clearInlineImg) {
+          e.preventDefault();
+          const bi = Number(clearInlineImg.getAttribute("data-clear-inline-image"));
+          currentPage().blocks?.splice(bi, 1);
+          saveContent();
+          render();
+          return;
+        }
         const clearPhoto = e.target.closest("[data-clear-photo]");
         if (clearPhoto) {
           e.preventDefault();
@@ -5194,7 +5665,8 @@
             warn: { type, text: "Advertencia." },
             ok: { type, text: "Condición correcta." },
             list: { type, title: "Lista", items: ["Elemento 1", "Elemento 2"] },
-            steps: { type, title: "Pasos", items: ["Paso 1", "Paso 2"] }
+            steps: { type, title: "Pasos", items: ["Paso 1", "Paso 2"] },
+            table: { type, headers: ["Columna A", "Columna B"], rows: [["", ""], ["", ""]] }
           };
           page.blocks.push(seeded[type] || emptyBlock(type));
           saveContent();

@@ -12,6 +12,7 @@ export const EDITOR_BLOCK_TYPES: BlockType[] = [
   "list",
   "steps",
   "table",
+  "inline-image",
   "chart",
   "photos",
   "videos",
@@ -34,6 +35,7 @@ export const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
   list: "Lista",
   steps: "Pasos numerados",
   table: "Tabla",
+  "inline-image": "Imagen pegada",
   chart: "Gráfico",
   photos: "Fotos",
   videos: "Videos",
@@ -84,6 +86,14 @@ export function emptyBlock(type: BlockType): ManualBlock {
       };
     case "manual-html":
       return { type: "manual-html", html: "<p>Contenido HTML del manual</p>" };
+    case "inline-image":
+      return {
+        type: "inline-image",
+        src: "",
+        caption: "",
+        mediaMaxHeight: 320,
+        align: "center",
+      };
     case "photos":
       return {
         type: "photos",

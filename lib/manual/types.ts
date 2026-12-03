@@ -50,6 +50,13 @@ export type ManualBlock =
       labels: string[];
       values: number[];
     }
+  | {
+      type: "inline-image";
+      src: string;
+      caption?: string;
+      mediaMaxHeight?: number;
+      align?: "left" | "center" | "right";
+    }
   | { type: "photos"; items: { url: string; caption?: string }[] }
   | {
       type: "videos";

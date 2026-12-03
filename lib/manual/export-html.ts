@@ -270,6 +270,14 @@ async function renderBlock(block: ManualBlock, assets: Assets): Promise<string> 
         .join("");
       return `<div class="card"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
+    case "inline-image": {
+      const align = block.align || "center";
+      const maxH = Math.min(720, Math.max(120, Number(block.mediaMaxHeight) || 320));
+      const src = block.src ? await resolveUrl(block.src, assets) : "";
+      if (!src) return "";
+      const cap = block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : "";
+      return `<figure class="inline-paste-figure align-${esc(align)}" style="--media-max-h:${maxH}px"><img src="${esc(src)}" alt="${esc(block.caption || "Imagen")}" style="--media-max-h:${maxH}px" />${cap}</figure>`;
+    }
     case "chart": {
       const labels = block.labels || [];
       const values = block.values || [];
