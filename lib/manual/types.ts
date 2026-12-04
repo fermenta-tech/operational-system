@@ -59,7 +59,10 @@ export type ManualBlock =
       mediaMaxHeight?: number;
       align?: "left" | "center" | "right";
     }
-  | { type: "photos"; items: { url: string; caption?: string }[] }
+  | {
+      type: "photos";
+      items: { url?: string; src?: string; caption?: string; kind?: string; mediaMaxHeight?: number }[];
+    }
   | {
       type: "videos";
       items: { title: string; url: string; steps?: string[] }[];
