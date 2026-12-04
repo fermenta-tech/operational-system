@@ -67,7 +67,12 @@ export function emptyBlock(type: BlockType): ManualBlock {
         ],
       };
     case "list":
-      return { type: "list", title: "Lista", items: ["Elemento 1", "Elemento 2"] };
+      return {
+        type: "list",
+        title: "",
+        showTitle: false,
+        items: ["Elemento 1", "Elemento 2"],
+      };
     case "steps":
       return { type: "steps", title: "Procedimiento", items: ["Paso 1", "Paso 2"] };
     case "table":

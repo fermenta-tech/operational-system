@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ViewerManualFrame } from "@/components/ViewerManualFrame";
 import { getSession } from "@/lib/auth/session";
 import { getPublication } from "@/lib/workspace/store";
 
@@ -17,22 +17,6 @@ export default async function ViewManualPage({ params }: Props) {
   if (session.role === "operator" && !invited) redirect("/manuals");
 
   const edit = session.role === "admin";
-  const src = `/ejemplos/manual-interactivo/index.html?draft=${encodeURIComponent(id)}${edit ? "&edit=1" : "&published=1"}`;
 
-  return (
-    <div className="desk" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <div className="viewer-bar">
-        <div>
-          <strong>{edit ? "Visor" : "Manual publicado"}</strong>
-          <span className="hint" style={{ marginLeft: 12 }}>
-            {edit ? "Editas sobre la diapositiva" : "Solo lectura"}
-          </span>
-        </div>
-        <Link className="desk-btn quiet" href="/manuals">
-          Manuales
-        </Link>
-      </div>
-      <iframe className="manual-frame" title={`Manual ${id}`} src={src} />
-    </div>
-  );
+  return <ViewerManualFrame manualId={id} edit={edit} />;
 }

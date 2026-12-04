@@ -36,7 +36,7 @@ export type ManualBlock =
       type: "columns";
       columns: { title?: string; body: string }[];
     }
-  | { type: "list"; title?: string; items: string[] }
+  | { type: "list"; title?: string; showTitle?: boolean; items: string[] }
   | { type: "steps"; title?: string; items: string[] }
   | {
       type: "table";
@@ -95,6 +95,10 @@ export type ManualPage = {
   slideKind?: ManualSlideKind;
   kicker?: string;
   lead?: string;
+  /** Si es false, no se muestra el lead en la slide (el texto puede conservarse en JSON). */
+  showLead?: boolean;
+  /** Si es false, no se muestra el título (h2) en la slide. */
+  showTitle?: boolean;
   anchor?: string;
   audio?: string;
   summary?: ManualChapterSummary;

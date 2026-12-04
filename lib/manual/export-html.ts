@@ -257,7 +257,11 @@ async function renderBlock(block: ManualBlock, assets: Assets): Promise<string> 
     }
     case "list": {
       const items = (block.items || []).map((item) => `<li>${esc(item)}</li>`).join("");
-      return `<div class="card">${block.title ? `<strong>${esc(block.title)}</strong>` : ""}<ul>${items}</ul></div>`;
+      const listTitle =
+        block.showTitle === false || !block.title?.trim()
+          ? ""
+          : `<strong>${esc(block.title)}</strong>`;
+      return `<div class="card">${listTitle}<ul>${items}</ul></div>`;
     }
     case "steps": {
       const items = (block.items || []).map((item) => `<li>${esc(item)}</li>`).join("");
@@ -369,6 +373,12 @@ async function renderBlock(block: ManualBlock, assets: Assets): Promise<string> 
   }
 }
 
+function shouldRenderSummaryBlock(page: ManualPage): boolean {
+  if (page.slideKind === "quiz") return false;
+  if ((page.quiz?.length ?? 0) > 0 && page.slideKind !== "summary") return false;
+  return page.slideKind === "summary" || page.slideKind === "review";
+}
+
 function summaryParts(page: ManualPage): { label: string; text: string }[] {
   const es = page.summary?.es?.trim() || "";
   const en = page.summary?.en?.trim() || "";
@@ -379,18 +389,56 @@ function summaryParts(page: ManualPage): { label: string; text: string }[] {
   return parts;
 }
 
-function renderSummary(page: ManualPage, assets: Assets): string {
+function summarySpeakTexts(page: ManualPage): { en: string; es: string } {
+  const es = page.summary?.es?.trim() || "";
+  const en = page.summary?.en?.trim() || "";
+  const legacy = page.audio?.trim() || "";
+  return {
+    en: en || (!es ? legacy : ""),
+    es: es || legacy,
+  };
+}
+
+function renderSummary(page: ManualPage, slideId: string, assets: Assets): string {
   const parts = summaryParts(page);
-  if (!parts.length) return "";
+  const speak = summarySpeakTexts(page);
+  if (!parts.length && !speak.en && !speak.es) return "";
   const avatar = assets.robotDataUri
     ? `<img class="robot-coach" src="${assets.robotDataUri}" alt="Avatar del resumen" />`
     : "";
   const copy = parts
     .map((part) => `<p>${part.label ? `<span class="lang">${esc(part.label)}</span>` : ""}${esc(part.text)}</p>`)
     .join("");
-  return `<section class="coach" aria-label="Resumen">${
+  const bilingual = !!(speak.en && speak.es && speak.en !== speak.es);
+  const defaultLang = bilingual ? (speak.es && !speak.en ? "es" : "en") : speak.es && !speak.en ? "es" : "en";
+  const langButtons = bilingual
+    ? `<div class="summary-language" role="group" aria-label="Idioma del resumen">
+        <button type="button" class="${defaultLang === "en" ? "on" : ""}" data-summary-lang="en">English</button>
+        <button type="button" class="${defaultLang === "es" ? "on" : ""}" data-summary-lang="es">Español</button>
+      </div>`
+    : "";
+  const scriptBlocks =
+    speak.en && (bilingual || defaultLang === "en")
+      ? `<p class="coach-script" data-coach-script="en"${defaultLang !== "en" && bilingual ? " hidden" : ""}>${esc(speak.en)}</p>`
+      : "";
+  const scriptBlocksEs =
+    speak.es && (bilingual || defaultLang === "es")
+      ? `<p class="coach-script" data-coach-script="es"${defaultLang !== "es" && bilingual ? " hidden" : ""}>${esc(speak.es)}</p>`
+      : "";
+  const playLabel = defaultLang === "es" ? "Narrar resumen" : "Play summary";
+  const stopLabel = defaultLang === "es" ? "Detener" : "Stop";
+  const audioBar =
+    speak.en || speak.es
+      ? `<div class="coach-audio-bar">
+          <button type="button" class="btn-coach primary" data-speak data-lang="${defaultLang}">${playLabel}</button>
+          <button type="button" class="btn-coach ghost" data-stop-speak>${stopLabel}</button>
+          <small class="coach-hint" data-coach-hint></small>
+        </div>`
+      : "";
+  const readable = speak.en || speak.es ? `${langButtons}${scriptBlocks}${scriptBlocksEs}` : copy;
+  return `<section class="coach coach-interactive" data-coach-slide="${esc(slideId)}" data-default-lang="${defaultLang}" aria-label="Resumen">${
     avatar ? `<div class="coach-avatar">${avatar}</div>` : ""
-  }<div><span class="tag">Resumen</span><h3>Resumen del capítulo</h3>${copy}</div></section>`;
+  }<div class="coach-body"><span class="tag">Resumen</span><h3>Resumen del capítulo</h3>${readable}${audioBar}</div></section>`;
 }
 
 function renderQuiz(page: ManualPage): string {
@@ -428,13 +476,134 @@ async function renderSlide(page: ManualPage, index: number, total: number, asset
   return `<article class="slide ${layoutClass(page)}" id="${esc(id)}">
     <p class="slide-meta">${esc(meta)}</p>
     ${page.kicker ? `<p class="kicker">${esc(page.kicker)}</p>` : ""}
-    <h2>${esc(page.title || "Sin título")}</h2>
-    ${page.lead ? `<p class="lead">${esc(page.lead)}</p>` : ""}
+    ${page.showTitle !== false && page.title?.trim() ? `<h2>${esc(page.title)}</h2>` : ""}
+    ${page.showLead !== false && page.lead?.trim() ? `<p class="lead">${esc(page.lead)}</p>` : ""}
     ${blocks.join("\n")}
-    ${renderSummary(page, assets)}
+    ${shouldRenderSummaryBlock(page) ? renderSummary(page, id, assets) : ""}
     ${renderQuiz(page)}
   </article>`;
 }
+
+const EXPORT_SUMMARY_SCRIPT = `
+(function () {
+  var jsonEl = document.getElementById("manual-json");
+  if (!jsonEl || !window.speechSynthesis) return;
+  var content;
+  try { content = JSON.parse(jsonEl.textContent || ""); } catch (e) { return; }
+  var pages = content && content.pages ? content.pages : [];
+  var byId = {};
+  for (var i = 0; i < pages.length; i++) {
+    if (pages[i] && pages[i].id) byId[pages[i].id] = pages[i];
+  }
+  function voices() { return window.speechSynthesis.getVoices(); }
+  window.speechSynthesis.onvoiceschanged = function () {};
+  function summaryText(page, lang) {
+    if (!page) return "";
+    var es = (page.summary && page.summary.es ? page.summary.es : "").trim();
+    var en = (page.summary && page.summary.en ? page.summary.en : "").trim();
+    var legacy = (page.audio || "").trim();
+    if (lang === "es") return es || legacy;
+    return en || legacy || (!es ? legacy : "");
+  }
+  function pickVoice(lang) {
+    var list = voices();
+    if (!list.length) return null;
+    var pat = lang === "es" ? /^es/i : /^en/i;
+    for (var i = 0; i < list.length; i++) {
+      if (pat.test(list[i].lang) && /google|microsoft|premium|enhanced/i.test(list[i].name)) return list[i];
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (pat.test(list[j].lang)) return list[j];
+    }
+    return list[0];
+  }
+  var activeCoach = null;
+  function setTalking(coach, on) {
+    if (!coach) return;
+    coach.classList.toggle("talking", !!on);
+    var play = coach.querySelector("[data-speak]");
+    if (play) {
+      var lang = play.getAttribute("data-lang") || "en";
+      play.textContent = on
+        ? (lang === "es" ? "Narrando…" : "Playing…")
+        : (lang === "es" ? "Narrar resumen" : "Play summary");
+    }
+  }
+  function stopAll() {
+    window.speechSynthesis.cancel();
+    document.querySelectorAll(".coach-interactive.talking").forEach(function (el) {
+      setTalking(el, false);
+    });
+    activeCoach = null;
+  }
+  function speakCoach(coach) {
+    var slideId = coach.getAttribute("data-coach-slide");
+    var article = slideId ? document.getElementById(slideId) : coach.closest("article.slide");
+    var pageId = slideId || (article ? article.id : "");
+    var page = pageId ? byId[pageId] : null;
+    var playBtn = coach.querySelector("[data-speak]");
+    var lang = (playBtn && playBtn.getAttribute("data-lang")) || coach.getAttribute("data-default-lang") || "en";
+    var text = summaryText(page, lang === "es" ? "es" : "en");
+    var hint = coach.querySelector("[data-coach-hint]");
+    if (!text) {
+      if (hint) hint.textContent = lang === "es" ? "No hay texto de resumen." : "No summary text.";
+      return;
+    }
+  if (!voices().length) {
+      if (hint) {
+        hint.textContent = lang === "es"
+          ? "Sin voces del sistema. Usa Chrome/Edge o instala voces del idioma."
+          : "No system voices. Use Chrome/Edge or install language voices.";
+      }
+      return;
+    }
+    if (hint) hint.textContent = "";
+    stopAll();
+    activeCoach = coach;
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang === "es" ? "es-MX" : "en-US";
+    utter.rate = 0.95;
+    utter.pitch = 0.9;
+    var voice = pickVoice(lang === "es" ? "es" : "en");
+    if (voice) utter.voice = voice;
+    utter.onstart = function () { setTalking(coach, true); };
+    utter.onend = function () { setTalking(coach, false); activeCoach = null; };
+    utter.onerror = function () { setTalking(coach, false); activeCoach = null; };
+    window.speechSynthesis.speak(utter);
+  }
+  function setCoachLang(coach, lang) {
+    coach.setAttribute("data-default-lang", lang);
+    coach.querySelectorAll("[data-summary-lang]").forEach(function (btn) {
+      btn.classList.toggle("on", btn.getAttribute("data-summary-lang") === lang);
+    });
+    coach.querySelectorAll("[data-coach-script]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-coach-script") !== lang;
+    });
+    var play = coach.querySelector("[data-speak]");
+    if (play) {
+      play.setAttribute("data-lang", lang);
+      play.textContent = lang === "es" ? "Narrar resumen" : "Play summary";
+    }
+    var stop = coach.querySelector("[data-stop-speak]");
+    if (stop) stop.textContent = lang === "es" ? "Detener" : "Stop";
+  }
+  document.querySelectorAll(".coach-interactive").forEach(function (coach) {
+    coach.querySelectorAll("[data-summary-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setCoachLang(coach, btn.getAttribute("data-summary-lang") || "en");
+        stopAll();
+      });
+    });
+    var playBtn = coach.querySelector("[data-speak]");
+    if (playBtn) {
+      playBtn.addEventListener("click", function () { speakCoach(coach); });
+    }
+    var stopBtn = coach.querySelector("[data-stop-speak]");
+    if (stopBtn) stopBtn.addEventListener("click", stopAll);
+  });
+  voices();
+})();
+`;
 
 const EXPORT_CSS = `
 :root {
@@ -626,9 +795,62 @@ th { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .chart-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-height: 140px; color: var(--muted); font-size: 0.75rem; }
 .chart-bar i { display: block; width: 100%; max-width: 48px; background: var(--accent); border-radius: 4px 4px 0 0; }
 .chart-bar em { font-style: normal; font-weight: 700; color: var(--ink); }
-.coach { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; background: #f8fafc; }
+.coach {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 16px;
+  align-items: start;
+  background: #f8fafc;
+}
 .coach-avatar { width: 140px; height: 140px; overflow: hidden; border-radius: 28px; background: #fff; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12); }
+.coach-interactive.talking .coach-avatar { box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.35), 0 12px 26px rgba(15, 23, 42, 0.12); }
 .robot-coach { width: 100%; height: 100%; object-fit: cover; object-position: 50% 17%; }
+.coach-body { min-width: 0; }
+.coach-body h3 { margin: 6px 0 10px; font-size: 1.15rem; color: var(--navy); }
+.coach-script {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.summary-language { display: flex; gap: 8px; margin: 0 0 10px; }
+.summary-language button {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.summary-language button.on {
+  border-color: #f0c9b0;
+  background: #fff4ec;
+  color: #9a431e;
+}
+.coach-audio-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.btn-coach {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-coach.primary { background: var(--navy); color: #fff; }
+.btn-coach.primary:hover { filter: brightness(1.06); }
+.btn-coach.ghost { border-color: var(--line); background: #fff; color: var(--ink); }
+.coach-hint { color: var(--muted); font-size: 0.82rem; flex: 1 1 100%; }
 .tag, .lang {
   display: inline-block;
   margin: 0 8px 8px 0;
@@ -661,12 +883,23 @@ th { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .why { margin: 8px 0 0; color: #3a4456; }
 .manual-document { min-width: 0; }
 .cover-hero {
-  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 52vh;
+  padding: clamp(32px, 4.5vw, 56px) clamp(36px, 5.5vw, 72px);
   border: 1px solid #e2e8f0;
   border-radius: 24px;
   background:
     radial-gradient(circle at 92% 8%, rgba(196, 92, 38, 0.14), transparent 28%),
     linear-gradient(145deg, #ffffff 0%, #f8fafc 62%, #eef3f8 100%);
+}
+.cover-hero h2,
+.cover-hero h3 {
+  max-width: min(100%, 34ch);
+  margin-top: auto;
+  font-size: clamp(36px, 5.2vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 .cover-brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .cover-brand img, .install-cover-logo { width: 132px; height: auto; object-fit: contain; }
@@ -675,7 +908,7 @@ th { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .cover-equipment div { padding: 14px; border: 1px solid #e2e8f0; border-radius: 14px; background: rgba(255, 255, 255, 0.8); }
 .cover-equipment strong, .cover-equipment span { display: block; }
 .cover-equipment span { margin-top: 4px; color: #64748b; font-size: 0.85rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
-.cover-start { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 0.92rem; }
+.cover-start { margin-top: clamp(24px, 4vh, 40px); padding: 12px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 0.92rem; }
 .manual-document img { display: block; max-width: 100%; height: auto; }
 .doc-foot { margin-top: 12px; color: var(--muted); font-size: 0.85rem; }
 @media (max-width: 700px) {
@@ -723,6 +956,7 @@ export async function buildManualExportHtml(content: ManualContent, fallbackTitl
     <p class="doc-foot">${esc(assets.companyName)} · documento de solo lectura</p>
   </div>
   <script type="application/json" id="manual-json">${embedJson(content)}</script>
+  <script>${EXPORT_SUMMARY_SCRIPT}</script>
 </body>
 </html>`;
 }

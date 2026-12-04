@@ -150,7 +150,50 @@ export function BlockEditor({ block, onChange, onRemove }: Props) {
         </div>
       ) : null}
 
-      {block.type === "list" || block.type === "steps" || block.type === "checklist" ? (
+      {block.type === "list" ? (
+        <div className="form-stack wide">
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={
+                block.showTitle === false
+                  ? false
+                  : block.showTitle === true
+                    ? true
+                    : !!String(block.title ?? "").trim()
+              }
+              onChange={(e) =>
+                onChange({
+                  ...block,
+                  showTitle: e.target.checked,
+                })
+              }
+            />
+            Mostrar título de la lista
+          </label>
+          <label>
+            Título
+            <input
+              value={block.title ?? ""}
+              onChange={(e) => {
+                const title = e.target.value;
+                onChange({
+                  ...block,
+                  title,
+                  showTitle: title.trim() ? true : false,
+                });
+              }}
+            />
+          </label>
+          <LinesField
+            label="Ítems"
+            value={block.items}
+            onChange={(items) => onChange({ ...block, items })}
+          />
+        </div>
+      ) : null}
+
+      {block.type === "steps" || block.type === "checklist" ? (
         <div className="form-stack wide">
           <label>
             Título

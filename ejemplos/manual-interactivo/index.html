@@ -417,6 +417,10 @@
       flex: 1;
     }
 
+    .slide-content-wrapper:not(.slide-content-wrapper--cover) {
+      margin: auto 0;
+    }
+
     .slide-board.layout-content {
       background: var(--slide);
       color: var(--ink);
@@ -509,6 +513,107 @@
       font-size: 21px;
       color: var(--lead, var(--ink));
       margin: 0 0 40px;
+    }
+
+    .lead-wrap {
+      position: relative;
+      margin: 0 0 30px;
+    }
+
+    .lead-wrap .lead {
+      margin-bottom: 0;
+    }
+
+    .lead-wrap--off {
+      margin-bottom: 12px;
+    }
+
+    .lead-toggle {
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+
+    .lead-hide-btn {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #64748b;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .lead-hide-btn:hover,
+    .title-hide-btn:hover {
+      color: #9a431e;
+      border-color: #e7b59f;
+      background: #fff7f2;
+    }
+
+    .title-wrap {
+      position: relative;
+      margin: 0 0 22px;
+    }
+
+    .title-wrap .title-continued,
+    .title-wrap h2 {
+      margin-bottom: 0;
+    }
+
+    .title-wrap--off {
+      margin-bottom: 12px;
+    }
+
+    .title-hide-btn {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #64748b;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    h2.title--empty:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .block-title-wrap {
+      position: relative;
+      margin: 0 0 12px;
+    }
+
+    .block-title-wrap strong.block-title--empty:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .card > .block-title-toggle {
+      margin: 0 0 10px;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+
+    .lead.lead--empty:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-style: italic;
     }
 
     .layout-cover .lead,
@@ -996,13 +1101,20 @@
       letter-spacing: .14em;
     }
 
+    .cover-hero h2,
     .cover-hero h3 {
-      max-width: 760px;
-      margin: 12px 0 18px;
-      font-size: clamp(34px, 5vw, 64px);
-      line-height: 1;
-      letter-spacing: -.045em;
+      max-width: none;
+      width: 100%;
+      margin: clamp(18px, 3vh, 36px) 0 0;
+      font-size: clamp(36px, 5.2vw, 76px);
+      line-height: 1.02;
+      letter-spacing: -.035em;
       color: #0f172a;
+      text-wrap: balance;
+    }
+
+    .cover-hero h3 {
+      margin-bottom: 18px;
     }
 
     .cover-copy {
@@ -1948,6 +2060,85 @@
       gap: 5px;
     }
 
+    .nav-chapter--pinned,
+    .nav-chapter--solo {
+      margin-bottom: 6px;
+    }
+
+    .nav-page-row--pinned {
+      margin: 0;
+    }
+
+    html[data-theme="light"] nav .nav-pinned {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      margin-top: 0;
+      padding: 11px 12px;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #dfe6ee;
+      border-radius: 12px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    html[data-theme="light"] nav .nav-pinned.active {
+      color: #9a431e;
+      background: #fff7f2;
+      border-color: #f0d1c1;
+      box-shadow: 0 5px 13px rgba(15, 23, 42, .07);
+    }
+
+    nav .nav-pinned span {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    nav .nav-pinned b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: .015em;
+    }
+
+    nav .nav-pinned small {
+      color: #7c899a;
+      font-size: 10px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-group-head--solo .subchapter-nav {
+      width: 100%;
+    }
+
+    .nav-group-solo span {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .nav-group-solo b {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-group-solo small {
+      color: #7c899a;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    html[data-theme="light"] nav .nav-group-solo.active {
+      color: #9a431e;
+      background: #fff7f2;
+      border-color: #f0d1c1;
+    }
+
     html[data-theme="light"] nav .chapter-nav,
     html[data-theme="light"] nav .subchapter-nav {
       display: flex;
@@ -2129,117 +2320,379 @@
     }
 
     .quiz-compose {
-      margin-top: 18px;
+      margin-top: 22px;
+      padding: 20px 22px 22px;
       display: grid;
-      gap: 12px;
+      gap: 16px;
+      border: 1px solid var(--line, #d7dde8);
+      border-radius: 18px;
+      background: linear-gradient(165deg, #f8fafc 0%, #fff 48%);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .quiz-compose-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+      color: var(--navy, #1b2a4a);
+      letter-spacing: -0.02em;
+    }
+
+    .quiz-compose-header p {
+      margin: 6px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted, #5b6578);
+      line-height: 1.45;
     }
 
     .quiz-compose-q {
-      position: relative;
-      padding: 14px 14px 12px;
-      border: 1px dashed #d7dde8;
-      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
       background: #fff;
-    }
-
-    .quiz-compose-q [contenteditable="true"] {
-      outline: none;
-    }
-
-    .quiz-compose-q .q-ask {
-      margin: 0 0 8px;
-      font-weight: 650;
-    }
-
-    .q-opt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 6px 0;
-    }
-
-    .q-opt button {
-      flex: none;
-      border: 1px solid #d7dde8;
-      background: #fff;
-      border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .q-opt button.on {
-      border-color: #1f7a4d;
-      color: #1f7a4d;
-      background: #eefaf3;
-    }
-
-    .q-opt span {
-      flex: 1;
-      min-height: 1.2em;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
     .quiz-compose-q .q-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
     }
 
-    .quiz-compose-q .q-head strong {
-      font-size: 13px;
-      color: var(--muted, #64748b);
+    .quiz-compose-q .q-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-compose-q .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background: var(--navy, #1b2a4a);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quiz-compose-q .q-head-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .quiz-compose-body {
+      padding: 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .q-block-label {
+      margin: 0 0 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #64748b;
     }
 
     .q-lang-row {
       display: grid;
-      grid-template-columns: 32px 1fr;
-      gap: 8px;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
       align-items: start;
       margin: 0 0 8px;
     }
 
+    .q-lang-row:last-child {
+      margin-bottom: 0;
+    }
+
     .q-lang-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      color: #64748b;
-      padding-top: 4px;
+      letter-spacing: 0.08em;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .quiz-compose-q .q-field,
+    .quiz-compose-q .q-ask {
+      margin: 0;
+      padding: 10px 12px;
+      min-height: 2.5em;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.94rem;
+      font-weight: 550;
+      line-height: 1.45;
+      color: var(--ink, #1c2333);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quiz-compose-q [contenteditable="true"] {
+      outline: none;
+    }
+
+    .quiz-compose-q [contenteditable="true"]:focus {
+      border-color: var(--accent, #c45c26);
+      box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.14);
+    }
+
+    .quiz-compose-q [contenteditable="true"]:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-weight: 450;
+    }
+
+    .q-options-block {
+      display: grid;
+      gap: 10px;
     }
 
     .quiz-compose-q .q-opt-grid {
       display: grid;
       gap: 8px;
-      margin: 10px 0;
-      padding: 10px;
-      border-radius: 10px;
+      padding: 12px;
+      border-radius: 12px;
       background: #f8fafc;
       border: 1px solid #e8edf4;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .quiz-compose-q .q-opt-grid.is-correct {
+      border-color: #86efac;
+      background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
     }
 
     .quiz-compose-q .q-opt-head {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-compose-q .q-opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
+      color: var(--navy, #1b2a4a);
+    }
+
+    .quiz-compose-q .q-opt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quiz-compose .btn.btn-sm {
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 650;
+      border-radius: 999px;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .quiz-compose .btn.btn-sm:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    .quiz-compose .btn.q-mark-correct {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .quiz-compose .btn.q-mark-correct.on {
+      background: #1f7a4d;
+      color: #fff;
+      border-color: #1f7a4d;
+    }
+
+    .quiz-compose .btn.q-del-opt,
+    .quiz-compose .btn.q-del-q {
+      background: #fff5f5;
+      color: #9b2c2c;
+      border: 1px solid #f5c2c2;
+      box-shadow: none;
+    }
+
+    .quiz-compose .btn.q-del-opt:hover,
+    .quiz-compose .btn.q-del-q:hover {
+      background: #fee2e2;
+      filter: none;
+    }
+
+    .quiz-compose .btn.q-add-opt {
+      margin-top: 2px;
+      background: transparent;
+      color: var(--accent, #c45c26);
+      border: 1px dashed rgba(196, 92, 38, 0.45);
+      box-shadow: none;
+      font-weight: 650;
+    }
+
+    .quiz-compose .btn.q-add-opt:hover {
+      background: #fff7f2;
+      border-style: solid;
+      filter: none;
     }
 
     .quiz-compose-q .q-opt-lang {
       display: grid;
-      grid-template-columns: 28px 1fr;
-      gap: 6px;
+      grid-template-columns: 36px 1fr;
+      gap: 8px;
       align-items: start;
+    }
+
+    .quiz-compose-q .q-opt-lang .q-field {
+      font-weight: 500;
+      min-height: 2.2em;
+      font-size: 0.88rem;
+    }
+
+    .quiz-compose-q .q-feedback-row {
+      display: grid;
+      gap: 8px;
     }
 
     .quiz-compose-q .q-feedback-row textarea {
       width: 100%;
-      min-height: 52px;
-      font-size: 12px;
-      border: 1px solid #d7dde8;
-      border-radius: 8px;
-      padding: 6px 8px;
+      min-height: 64px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
       resize: vertical;
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quiz-compose-q .q-feedback-row textarea:focus {
+      outline: none;
+      border-color: var(--accent, #c45c26);
+      box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.14);
+    }
+
+    .quiz-compose-empty {
+      margin: 0;
+      padding: 20px 16px;
+      text-align: center;
+      border: 1px dashed #d7dde8;
+      border-radius: 14px;
+      color: var(--muted, #5b6578);
+      background: #fff;
+    }
+
+    .quiz-compose-footer {
+      padding-top: 4px;
+    }
+
+    .quiz-compose-footer .btn {
+      min-width: 200px;
+    }
+
+    .quiz-preview-mount {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .quiz-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 10px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .quiz-preview-bar > span:first-child {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .quiz-preview-bar small {
+      flex: 1 1 100%;
+      font-size: 0.8rem;
+      color: var(--muted, #64748b);
+    }
+
+    .quiz-preview-bar button {
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .quiz-preview-bar button.on {
+      border-color: #f0c9b0;
+      background: #fff4ec;
+      color: #9a431e;
+    }
+
+    .quiz-card--empty {
+      padding: 14px 16px;
+      border-style: dashed;
+    }
+
+    .q-ask-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-ask-row p {
+      margin: 0 0 8px;
+      flex: 1 1 200px;
+    }
+
+    .quiz-edit-jump {
+      flex: none;
+      margin: 0;
+    }
+
+  .quiz-compose-q[data-highlight="1"] {
+      box-shadow: 0 0 0 2px rgba(196, 92, 38, 0.45);
     }
 
     .coach-scripts-compose label {
@@ -2600,24 +3053,68 @@
       transform: translateX(3px);
     }
 
+    .slide-board.layout-cover {
+      min-height: min(calc(100vh - 140px), 880px);
+    }
+
+    .layout-cover .slide-content-wrapper {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      min-height: 0;
+      margin: 0;
+    }
+
+    .layout-cover .slide-content-wrapper > .manual-document {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: min(56vh, 640px);
+    }
+
     .layout-cover .cover-hero {
-      padding: 22px 26px;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      max-width: none;
+      min-height: min(52vh, 600px);
+      padding: clamp(32px, 4.5vw, 56px) clamp(36px, 5.5vw, 72px);
+      box-sizing: border-box;
+    }
+
+    .layout-cover .cover-hero h2,
+    .layout-cover .cover-hero h3 {
+      max-width: min(100%, 34ch);
+      margin-top: auto;
+      margin-bottom: 0;
+    }
+
+    .layout-cover .cover-brand {
+      flex-shrink: 0;
     }
 
     .layout-cover .cover-eyebrow {
-      margin-top: 24px;
+      margin-top: clamp(28px, 5vh, 52px);
     }
 
     .layout-cover .cover-equipment {
-      margin-top: 22px;
+      margin-top: clamp(20px, 3vh, 34px);
     }
 
     .layout-cover .cover-start {
-      margin-top: 16px;
+      margin-top: clamp(24px, 4vh, 40px);
+      padding: 16px 20px;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .layout-cover .cover-notice {
-      margin-top: 12px;
+      margin-top: 14px;
+      flex-shrink: 0;
     }
 
     .continuation-hint {
@@ -2723,8 +3220,110 @@
       }
     }
 
+    body.viewer-edit #roleModeBox {
+      display: none;
+    }
+
+    .nav-hamburger {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 110;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, .96);
+      color: #0f172a;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-hamburger:hover {
+      border-color: #c45c26;
+      color: #9a431e;
+    }
+
+    .nav-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: rgba(15, 23, 42, .42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .app.operator-mode {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .app.operator-mode aside.nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: min(304px, 90vw);
+      height: 100vh;
+      max-height: 100vh;
+      z-index: 100;
+      transform: translateX(-108%);
+      transition: transform .26s ease;
+      box-shadow: 16px 0 48px rgba(15, 23, 42, .18);
+    }
+
+    .app.operator-mode.nav-drawer-open aside.nav {
+      transform: translateX(0);
+    }
+
+    .app.operator-mode.nav-drawer-open .nav-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.operator-mode .nav-hamburger {
+      display: inline-flex;
+    }
+
+    .app.operator-mode main {
+      grid-column: 1 / -1;
+      padding-top: 58px;
+    }
+
+    .manual-document.toc-readonly .toc-card-row .btn {
+      display: none;
+    }
+
+  .nav-drawer-close {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 6px;
+    opacity: .75;
+  }
+
+  .nav-drawer-head {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .app.operator-mode .nav-drawer-head {
+    display: flex;
+  }
+
     @media (max-width: 760px) {
-      .app {
+      .app:not(.operator-mode) {
         grid-template-columns: 1fr;
       }
 
@@ -2734,6 +3333,13 @@
         max-height: none;
         border-right: 0;
         border-bottom: 1px solid #e2e8f0;
+      }
+
+      .app.operator-mode aside.nav {
+        position: fixed;
+        height: 100vh;
+        max-height: 100vh;
+        border-bottom: 0;
       }
 
       .media-grid,
@@ -2773,12 +3379,91 @@
       font-size: 13px;
       letter-spacing: 0.04em;
     }
+
+    .swal2-container {
+      z-index: 50000 !important;
+    }
+
+    .os-swal {
+      border-radius: 22px !important;
+      padding: 26px 22px 18px !important;
+      font-family: "Nata Sans", system-ui, sans-serif !important;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18) !important;
+    }
+
+    .os-swal .swal2-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .os-swal .swal2-html-container {
+      margin: 10px 0 0;
+      color: #475569;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .os-swal-note {
+      margin: 0;
+      text-align: left;
+    }
+
+    .os-swal-note strong {
+      color: #9a431e;
+    }
+
+    .os-swal-actions {
+      gap: 8px !important;
+      flex-wrap: wrap;
+      justify-content: flex-end !important;
+    }
+
+    .os-swal-ok,
+    .os-swal-deny,
+    .os-swal-cancel {
+      border-radius: 11px !important;
+      min-height: 40px;
+      padding: 0 16px !important;
+      margin: 0 !important;
+      font: inherit !important;
+      font-size: 0.875rem !important;
+      font-weight: 600 !important;
+      cursor: pointer;
+      box-shadow: none !important;
+    }
+
+    .os-swal-ok {
+      border: none !important;
+      background: linear-gradient(135deg, #243b64, #172640) !important;
+      color: #fff !important;
+    }
+
+    .os-swal-deny {
+      border: 1px solid #f0d1c1 !important;
+      background: #fff7f2 !important;
+      color: #9a431e !important;
+    }
+
+    .os-swal-cancel {
+      border: 1px solid #cbd5e1 !important;
+      background: #fff !important;
+      color: #475569 !important;
+    }
   </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 </head>
 
 <body>
+  <button type="button" id="navToggle" class="nav-hamburger" aria-label="Abrir menú e índice" aria-expanded="false" title="Menú e índice">☰</button>
+  <div id="navBackdrop" class="nav-backdrop" aria-hidden="true"></div>
   <div class="app" id="app">
     <aside class="nav">
+      <div class="nav-drawer-head">
+        <strong>Índice</strong>
+        <button type="button" class="nav-drawer-close" id="navClose" aria-label="Cerrar menú">×</button>
+      </div>
       <div>
         <div class="install-brand" id="installBrand" hidden>
           <img id="installLogo" alt="" hidden />
@@ -2787,7 +3472,7 @@
         <h1>REDUCTION CIRCUIT</h1>
         <p class="sub">HYL 4M · slides · English</p>
       </div>
-      <div class="role-box">
+      <div class="role-box" id="roleModeBox">
         <label>Mode</label>
         <div class="role-row">
           <button type="button" id="roleOp" class="on">Operator</button>
@@ -2821,6 +3506,7 @@
     <aside class="drawer hidden" id="editor"></aside>
   </div>
   <input type="file" id="importFile" accept="application/json" hidden />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
   <script src="/ejemplos/manual-interactivo/content.js"></script>
   <script>
     const PASS = 70;
@@ -2841,12 +3527,14 @@
       done: JSON.parse(localStorage.getItem(STORAGE) || "{}"),
       read: JSON.parse(localStorage.getItem(READ_STORAGE) || "{}"),
       summaryLanguage: localStorage.getItem("iom-summary-language") || "en",
+      quizPreviewLang: localStorage.getItem("iom-quiz-preview-lang") || localStorage.getItem("iom-summary-language") || "es",
       page: "t01",
       speaking: false,
       role: "operator",
       admin: sessionStorage.getItem("iom-admin") === "1",
       editing: false,
       compose: false,
+      operatorNavOpen: false,
       installBrand: null,
       ui: { hotspot: {}, checks: {}, sim: {}, reveal: {} },
       photoTarget: null,
@@ -2996,6 +3684,26 @@
       return id === "t01" || id === "cover" || id === "toc";
     }
 
+    function isCoverPage(page) {
+      return !!page && (page.id === "t01" || page.id === "cover" || page.slideKind === "cover");
+    }
+
+    function pageUsesCoverHero(page) {
+      if (!isCoverPage(page)) return false;
+      const html = (page.blocks || []).find(b => b.type === "manual-html")?.html || "";
+      return html.includes("cover-hero");
+    }
+
+    function syncCoverTitleInHtml(page) {
+      const block = (page.blocks || []).find(b => b.type === "manual-html");
+      if (!block?.html || !block.html.includes("cover-hero")) return;
+      const wrap = document.createElement("div");
+      wrap.innerHTML = block.html;
+      const h = wrap.querySelector(".cover-hero h2");
+      if (h) h.textContent = page.title || "";
+      block.html = wrap.innerHTML;
+    }
+
     function isContinuationPage(page) {
       return page?.slideKind === "continuation" || !!page?.continuationOf;
     }
@@ -3036,17 +3744,72 @@
     function inferSectionLevel(page) {
       if (isContinuationPage(page)) return "content";
       if (page.sectionLevel) return page.sectionLevel;
+      if (page.slideKind === "subchapter") return "subchapter";
+      if (page.slideKind === "content" || page.slideKind === "continuation") return "content";
+      if (page.slideKind === "chapter") return "chapter";
       if (page.kicker?.startsWith("Subchapter") || page.kicker?.startsWith("Submódulo")) return "subchapter";
       if (page.kicker === "Content" || page.kicker === "Contenido") return "content";
-      if (page.slideKind === "subchapter") return "subchapter";
-      if (page.slideKind === "content") return "content";
+      const chapter = String(page.chapter || "").trim();
+      const group = String(page.group || "").trim();
+      if (group && chapter && group !== chapter) return "content";
       return "chapter";
     }
 
+    function isAccidentalSubmoduleStub(page) {
+      if (isPinnedOutlinePage(page) || isContinuationPage(page)) return false;
+      const level = inferSectionLevel(page);
+      if (level !== "subchapter" && page.slideKind !== "subchapter" && page.sectionLevel !== "subchapter") {
+        return false;
+      }
+      const title = String(page.title || "").trim();
+      if (title.length > 24 || /^\d+(\.\d+)+\s/.test(title)) return false;
+      const stubTitle = /^(subm[oó]dulo|submodule|nuevo subm[oó]dulo)(\s+\d+)?\.?$/i.test(title);
+      if (!stubTitle && title.length > 8) return false;
+      const body = (page.blocks || [])
+        .map(b => (b.type === "text" ? b.text : "") || "")
+        .join(" ")
+        .trim();
+      if (body.length > 48) return false;
+      return stubTitle || (!title && body.length <= 16);
+    }
+
+    function normalizePagesOutline(persist) {
+      let changed = false;
+      pages().forEach(page => {
+        if (isPinnedOutlinePage(page)) return;
+        if (isAccidentalSubmoduleStub(page)) {
+          page.slideKind = "content";
+          page.sectionLevel = "content";
+          page.kicker = "Contenido";
+          if (page.showTitle == null && !String(page.title || "").trim()) page.showTitle = false;
+          changed = true;
+          return;
+        }
+        const level = inferSectionLevel(page);
+        if (page.sectionLevel !== level) {
+          page.sectionLevel = level;
+          changed = true;
+        }
+        if (!page.slideKind) {
+          page.slideKind =
+            level === "subchapter"
+              ? "subchapter"
+              : level === "chapter"
+                ? "chapter"
+                : page.continuationOf
+                  ? "continuation"
+                  : "content";
+          changed = true;
+        }
+      });
+      if (changed && persist) saveContent();
+      return changed;
+    }
+
     function tocLabel(level) {
-      if (level === "subchapter") return "Subchapter";
-      if (level === "content") return "Content";
-      return "Chapter";
+      if (level === "subchapter") return "Submódulo";
+      if (level === "content") return "Contenido";
+      return "Módulo";
     }
 
     /** Mantener en sync con lib/manual/template.ts buildTocHtml */
@@ -3055,12 +3818,12 @@
         .filter(p => !isStructuralPageId(p.id) && !String(p.id).startsWith("review-"))
         .map(p => {
           const level = inferSectionLevel(p);
-          if (level === "content") return "";
+          if (level !== "chapter") return "";
           const label = tocLabel(level);
           const card = `<a class="toc-card" href="#${esc(p.anchor || p.id)}" data-go="${esc(p.id)}">
             <span>${label}</span>
             <strong>${esc(p.title)}</strong>
-            <i>Open →</i>
+            <i>Abrir →</i>
           </a>`;
           if (!state.compose) return card;
           return `<div class="toc-card-row">${card}<div class="toc-row-actions">
@@ -3207,7 +3970,72 @@
       });
     }
 
+    function normalizeQuizQuestion(question) {
+      if (!question) return;
+      question.options = Array.isArray(question.options) ? question.options : [];
+      if (!Array.isArray(question.optionsEs)) question.optionsEs = [];
+      while (question.optionsEs.length < question.options.length) {
+        const i = question.optionsEs.length;
+        question.optionsEs.push(question.options[i] || "");
+      }
+      if (question.optionsEs.length > question.options.length) {
+        question.optionsEs.length = question.options.length;
+      }
+      if (!Number.isInteger(question.a) || question.a < 0 || question.a >= question.options.length) {
+        question.a = 0;
+      }
+    }
+
+    function applyQuizFieldFromElement(el, page) {
+      if (!page?.quiz?.length) return;
+      if (el.matches("[data-inline-q]")) {
+        const question = page.quiz[Number(el.dataset.inlineQ)];
+        const field = el.dataset.qField || "q";
+        if (question) question[field] = (el.innerText || "").replace(/\u00a0/g, " ").trimEnd();
+        return;
+      }
+      if (el.matches("[data-inline-opt]")) {
+        const question = page.quiz[Number(el.dataset.inlineOpt)];
+        const index = Number(el.dataset.optI);
+        if (!question?.options) return;
+        const lang = el.dataset.optLang === "es" ? "es" : "en";
+        const text = (el.innerText || "").replace(/\u00a0/g, " ").trimEnd();
+        if (lang === "es") {
+          question.optionsEs = question.optionsEs || question.options.slice();
+          question.optionsEs[index] = text;
+        } else {
+          question.options[index] = text;
+        }
+        normalizeQuizQuestion(question);
+        return;
+      }
+      if (el.matches("[data-inline-why]")) {
+        const question = page.quiz[Number(el.dataset.inlineWhy)];
+        const field = el.dataset.whyField || "why";
+        if (question) question[field] = el.value;
+      }
+    }
+
+    function syncQuizComposerFromDom(page = currentPage()) {
+      const root = document.querySelector(".quiz-compose");
+      if (!root || !page || !isQuizSlide(page)) return;
+      root.querySelectorAll("[data-inline-q], [data-inline-opt], [data-inline-why]").forEach(el => {
+        applyQuizFieldFromElement(el, page);
+      });
+      (page.quiz || []).forEach(normalizeQuizQuestion);
+    }
+
+    function prepareQuizPagesForSave() {
+      pages().forEach(p => {
+        if (!isQuizSlide(p)) return;
+        if (p.slideKind !== "summary") p.slideKind = "quiz";
+        (p.quiz || []).forEach(normalizeQuizQuestion);
+      });
+    }
+
     function saveContent() {
+      syncQuizComposerFromDom();
+      prepareQuizPagesForSave();
       syncTocPage();
       hasUnsavedChanges = true;
       try {
@@ -3654,13 +4482,16 @@
         ? `<img src="${safeSrc}" alt="${esc(block.caption || "Imagen")}" style="${sizeStyle}" />`
         : `<div class="callout">Pega una imagen con Ctrl+V (Cmd+V) sobre la slide.</div>`;
       const cap = block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : "";
-      if (!state.compose) {
+      const page = currentPage();
+      const onTocSlide = page?.id === "toc" || page?.slideKind === "toc";
+      const showImageTools = state.compose || (state.admin && !onTocSlide);
+      if (!showImageTools) {
         return `<figure class="inline-paste-figure align-${esc(align)}" style="${sizeStyle}">${fig}${cap}</figure>`;
       }
       return `<div class="compose-media-item">
         <figure class="inline-paste-figure align-${esc(align)}" style="${sizeStyle}">${fig}${cap}</figure>
         <div class="compose-media-tools" contenteditable="false">
-          <p class="compose-paste-hint">Ctrl+V / Cmd+V en la slide para pegar otra imagen al final.</p>
+          <p class="compose-paste-hint">Ctrl+V en un párrafo para insertar otra imagen en ese punto.</p>
           <label class="media-size-row">Alto (${h}px)
             <input type="range" min="120" max="720" step="20" value="${h}" data-inline-image-height="${bi}" />
           </label>
@@ -3676,12 +4507,35 @@
       </div>`;
     }
 
+    function listBlockTitleVisible(block) {
+      if (block.showTitle === false) return false;
+      if (block.showTitle === true) return true;
+      return !!String(block.title || "").trim();
+    }
+
+    function renderListBlockTitle(block, bi, canInlineEdit) {
+      if (!canInlineEdit) {
+        return listBlockTitleVisible(block) ? `<strong>${esc(block.title)}</strong>` : "";
+      }
+      if (!listBlockTitleVisible(block)) {
+        return `<button type="button" class="btn ghost block-title-toggle" data-toggle-list-title="${bi}">Mostrar título</button>`;
+      }
+      const emptyClass = !String(block.title || "").trim() ? " block-title--empty" : "";
+      return `<div class="block-title-wrap">
+        <button type="button" class="title-hide-btn" data-toggle-list-title="${bi}" aria-label="Ocultar título de lista">×</button>
+        <strong class="${emptyClass.trim()}" contenteditable="true" data-inline-b="${bi}" data-inline-f="title" data-placeholder="Título (opcional)">${esc(block.title || "")}</strong>
+      </div>`;
+    }
+
     function renderBlock(block, pageId, bi) {
-      const canInlineEdit = state.compose || state.admin;
+      const page = pageById(pageId);
+      const onTocSlide = page?.id === "toc" || page?.slideKind === "toc";
+      const canInlineEdit = state.compose || (state.admin && !onTocSlide);
       const ed = canInlineEdit ? ` contenteditable="true" data-inline-b="${bi}" data-inline-f="text"` : '';
       if (block.type === "manual-html") {
         const htmlEdit = canInlineEdit ? ` contenteditable="true" data-inline-html="${bi}"` : "";
-        return `<section class="manual-document${canInlineEdit ? " admin-editable" : ""}"${htmlEdit}>${block.html || ""}</section>`;
+        const tocReadonly = onTocSlide && !state.compose ? " toc-readonly" : "";
+        return `<section class="manual-document${canInlineEdit ? " admin-editable" : ""}${tocReadonly}"${htmlEdit}>${block.html || ""}</section>`;
       }
       if (block.type === "text") return `<p${ed}>${esc(block.text)}</p>`;
       if (block.type === "heading") {
@@ -3714,7 +4568,7 @@
         const items = (block.items || []).map((item, n) => canInlineEdit
           ? `<li contenteditable="true" data-inline-items="${bi}" data-item-i="${n}">${esc(item)}</li>`
           : `<li>${esc(item)}</li>`).join("");
-        return `<div class="card">${block.title ? `<strong>${esc(block.title)}</strong>` : ""}<ul>${items}</ul></div>`;
+        return `<div class="card">${renderListBlockTitle(block, bi, canInlineEdit)}<ul>${items}</ul></div>`;
       }
       if (block.type === "steps") {
         const items = (block.items || []).map((item, n) => canInlineEdit
@@ -3859,18 +4713,97 @@
       return "";
     }
 
-    function quizBlock(page) {
-      const qs = page.quiz || [];
-      if (!qs.length) return "";
-      const lang = state.summaryLanguage === "es" ? "es" : "en";
-      const items = qs.map((item, i) => `
-        <div class="q" data-qid="${esc(page.id)}-${i}">
-          <p><strong>${i + 1}.</strong> ${esc(lang === "es" ? (item.qEs || item.q) : item.q)}</p>
-          ${(lang === "es" ? (item.optionsEs || item.options) : item.options || []).map((opt, j) => `<button class="opt" type="button" data-choice="${j}">${optionLetter(j)}. ${esc(opt)}</button>`).join("")}
+    function quizDisplayLang() {
+      const preview = state.quizPreviewLang === "en" ? "en" : "es";
+      return state.compose ? preview : (state.summaryLanguage === "es" ? "es" : "en");
+    }
+
+    function isPlaceholderQuizText(text) {
+      const t = String(text || "").trim();
+      if (!t) return true;
+      return /^(new question\?|¿nueva pregunta\?)$/i.test(t);
+    }
+
+    function isDraftQuizQuestion(item) {
+      if (!item) return true;
+      const en = String(item.q || "").trim();
+      const es = String(item.qEs || "").trim();
+      if (!en && !es) return true;
+      if (isPlaceholderQuizText(en) && (!es || isPlaceholderQuizText(es))) return true;
+      if (isPlaceholderQuizText(es) && !en) return true;
+      return false;
+    }
+
+    function quizQuestionText(item, lang) {
+      const en = String(item?.q || "").trim();
+      const es = String(item?.qEs || "").trim();
+      if (lang === "es") return es || en;
+      return en || es;
+    }
+
+    function quizOptionText(item, index, lang) {
+      const en = String((item?.options || [])[index] ?? "").trim();
+      const es = String((item?.optionsEs || [])[index] ?? "").trim();
+      if (lang === "es") return es || en;
+      return en || es;
+    }
+
+    function quizPreviewBar() {
+      if (!state.compose) return "";
+      const lang = quizDisplayLang();
+      return `<div class="quiz-preview-bar" role="group" aria-label="Idioma de la vista previa">
+        <span>Vista del operador</span>
+        <button type="button" class="${lang === "en" ? "on" : ""}" data-quiz-preview-lang="en">English</button>
+        <button type="button" class="${lang === "es" ? "on" : ""}" data-quiz-preview-lang="es">Español</button>
+        <small>Edita abajo; al salir del campo se actualiza esta zona.</small>
+      </div>`;
+    }
+
+    function refreshQuizPreviewSection(page) {
+      if (!state.compose || !isQuizSlide(page)) return;
+      const mount = document.querySelector("[data-quiz-preview-mount]");
+      if (!mount) return;
+      mount.innerHTML = quizPreviewBar() + quizBlock(page, { previewOnly: true });
+    }
+
+    function quizBlock(page, opts = {}) {
+      const all = page.quiz || [];
+      const entries = all.map((item, i) => ({ item, i }));
+      const operatorLikeView = !state.compose || opts.previewOnly;
+      const visible = operatorLikeView
+        ? entries.filter(({ item }) => !isDraftQuizQuestion(item))
+        : entries;
+      if (!visible.length) {
+        if (state.compose && all.length) {
+          return `<section class="quiz card quiz-card--empty"><p class="hint">Las preguntas en borrador (sin texto) no se muestran al operador hasta que escribas el enunciado.</p></section>`;
+        }
+        return "";
+      }
+      const lang = quizDisplayLang();
+      let displayNum = 0;
+      const items = visible.map(({ item, i }) => {
+        displayNum += 1;
+        const ask = quizQuestionText(item, lang);
+        const options = item.options || [];
+        const optButtons = options.map((_, j) => {
+          const label = quizOptionText(item, j, lang) || (lang === "es" ? `Opción ${optionLetter(j)}` : `Option ${optionLetter(j)}`);
+          return `<button class="opt" type="button" data-choice="${j}">${optionLetter(j)}. ${esc(label)}</button>`;
+        }).join("");
+        const composeJump = state.compose
+          ? `<button type="button" class="btn ghost btn-sm quiz-edit-jump" data-scroll-quiz-q="${i}">${lang === "es" ? "Editar pregunta" : "Edit question"}</button>`
+          : "";
+        return `<div class="q" data-qid="${esc(page.id)}-${i}">
+          <div class="q-ask-row">
+            <p><strong>${displayNum}.</strong> ${esc(ask || (lang === "es" ? "Pregunta sin texto" : "Untitled question"))}</p>
+            ${composeJump}
+          </div>
+          ${optButtons}
           <div class="feedback" data-fb></div>
-        </div>`).join("");
-      return `<section class="quiz card">
-        <h3>${lang === "es" ? "Evaluación" : "Knowledge check"} · ${qs.length} ${lang === "es" ? "preguntas" : "questions"} · 70%</h3>
+        </div>`;
+      }).join("");
+      const countLabel = visible.length;
+      return `<section class="quiz card" data-quiz-live>
+        <h3>${lang === "es" ? "Evaluación" : "Knowledge check"} · ${countLabel} ${lang === "es" ? "preguntas" : "questions"} · 70%</h3>
         <p>${lang === "es" ? "Selecciona una respuesta. Al finalizar recibirás feedback para cada pregunta." : "Select one answer. You will receive feedback for every question when finished."}</p>
         ${items}
         <div class="actions">
@@ -3881,8 +4814,19 @@
       </section>`;
     }
 
+    function isQuizSlide(page) {
+      if (page.slideKind === "quiz") return true;
+      if (page.slideKind === "summary") return false;
+      return (page.quiz || []).length > 0;
+    }
+
+    function showNarratorCoach(page) {
+      if (isQuizSlide(page)) return false;
+      return page.slideKind === "summary" || page.slideKind === "review";
+    }
+
     function isCloser(page) {
-      return (page.quiz || []).length > 0 || page.slideKind === "quiz" || page.slideKind === "summary";
+      return isQuizSlide(page) || page.slideKind === "summary" || page.slideKind === "review";
     }
 
     function optionLetter(index) {
@@ -3902,7 +4846,7 @@
     }
 
     function closers() {
-      return pages().filter(isCloser);
+      return pages().filter(isQuizSlide);
     }
 
     function pageIndex() {
@@ -3911,6 +4855,7 @@
     }
 
     function goRel(delta) {
+      syncQuizComposerFromDom();
       const next = pageIndex() + delta;
       if (next < 0 || next >= pages().length) return;
       state.page = pages()[next].id;
@@ -3948,7 +4893,7 @@
     }
 
     function slideLayout(page) {
-      if (page.id === "t01") return "layout-cover";
+      if (isCoverPage(page)) return "layout-cover";
       if (isCloser(page)) return "layout-recap";
       return "layout-content";
     }
@@ -3982,7 +4927,7 @@
       return `<div class="compose-add">
         <span>Agregar</span>
         ${kinds.map(([type, label]) => `<button type="button" data-add-inline="${type}">${label}</button>`).join("")}
-        <span class="compose-paste-hint" style="flex-basis:100%">Imagen: Ctrl+V en la slide · Tablas: copiar (Excel, Word, web) y pegar; si hay varias tablas, se crean varios bloques</span>
+        <span class="compose-paste-hint" style="flex-basis:100%">Imagen: Ctrl+V en un párrafo (se convierte en bloque imagen, redimensionar y alinear) · también al final de la slide · Tablas: pegar desde Excel, Word o web</span>
         <button type="button" data-add-continuation title="Mismo título y subtítulo que esta slide">Continuación</button>
         <button type="button" data-del-slide>Quitar slide</button>
       </div>`;
@@ -3990,61 +4935,149 @@
 
     function quizComposer(page) {
       if (!state.compose) return "";
-      if (page.slideKind !== "quiz" && page.slideKind !== "summary" && !(page.quiz || []).length) return "";
+      if (!isQuizSlide(page)) return "";
       const questions = page.quiz || [];
       const cards = questions.map((q, i) => {
         const options = q.options || [];
-        const optionsEs = q.optionsEs || options;
+        const optionsEs = q.optionsEs || [];
         const optRows = options.map((opt, j) => {
-          const optEs = optionsEs[j] ?? "";
-          return `<div class="q-opt-grid">
+          const optEs = optionsEs[j] ?? options[j] ?? "";
+          const isCorrect = Number(q.a) === j;
+          return `<div class="q-opt-grid${isCorrect ? " is-correct" : ""}">
             <div class="q-opt-head">
-              <span>Opción ${optionLetter(j)}</span>
-              <button type="button" class="${Number(q.a) === j ? "on" : ""}" data-set-correct="${i}" data-choice-i="${j}">${Number(q.a) === j ? "✓ Correcta" : "Marcar correcta"}</button>
-              <button type="button" class="danger" data-del-opt="${i}:${j}">Quitar</button>
+              <span class="q-opt-letter" aria-hidden="true">${optionLetter(j)}</span>
+              <div class="q-opt-actions">
+                <button type="button" class="btn btn-sm q-mark-correct${isCorrect ? " on" : ""}" data-set-correct="${i}" data-choice-i="${j}">${isCorrect ? "✓ Respuesta correcta" : "Marcar correcta"}</button>
+                <button type="button" class="btn btn-sm q-del-opt" data-del-opt="${i}:${j}">Quitar</button>
+              </div>
             </div>
             <div class="q-opt-lang">
               <span class="q-lang-tag">EN</span>
-              <span contenteditable="true" data-inline-opt="${i}" data-opt-i="${j}" data-opt-lang="en">${esc(opt)}</span>
+              <span class="q-field" contenteditable="true" data-inline-opt="${i}" data-opt-i="${j}" data-opt-lang="en" data-placeholder="Texto en inglés">${esc(opt)}</span>
             </div>
             <div class="q-opt-lang">
               <span class="q-lang-tag">ES</span>
-              <span contenteditable="true" data-inline-opt="${i}" data-opt-i="${j}" data-opt-lang="es">${esc(optEs)}</span>
+              <span class="q-field" contenteditable="true" data-inline-opt="${i}" data-opt-i="${j}" data-opt-lang="es" data-placeholder="Texto en español">${esc(optEs)}</span>
             </div>
           </div>`;
         }).join("");
-        return `<article class="quiz-compose-q">
+        return `<article class="quiz-compose-q" id="quiz-q-${i}" data-quiz-compose-q="${i}">
           <div class="q-head">
-            <strong>Pregunta ${i + 1}</strong>
-            <button type="button" class="danger" data-del-q="${i}">Quitar pregunta</button>
-          </div>
-          <div class="q-lang-row">
-            <span class="q-lang-tag">EN</span>
-            <p class="q-ask" contenteditable="true" data-inline-q="${i}" data-q-field="q">${esc(q.q || "")}</p>
-          </div>
-          <div class="q-lang-row">
-            <span class="q-lang-tag">ES</span>
-            <p class="q-ask" contenteditable="true" data-inline-q="${i}" data-q-field="qEs">${esc(q.qEs || "")}</p>
-          </div>
-          ${optRows}
-          <button type="button" data-add-opt="${i}">Agregar respuesta</button>
-          <div class="q-feedback-row">
-            <div class="q-lang-row">
-              <span class="q-lang-tag">EN</span>
-              <textarea data-inline-why="${i}" data-why-field="why" placeholder="Feedback si aciertan (inglés)">${esc(q.why || "")}</textarea>
+            <div class="q-head-left">
+              <span class="q-num">${i + 1}</span>
+              <span class="q-head-title">Pregunta ${i + 1}</span>
             </div>
-            <div class="q-lang-row">
-              <span class="q-lang-tag">ES</span>
-              <textarea data-inline-why="${i}" data-why-field="whyEs" placeholder="Feedback si aciertan (español)">${esc(q.whyEs || "")}</textarea>
+            <button type="button" class="btn btn-sm q-del-q" data-del-q="${i}">Quitar pregunta</button>
+          </div>
+          <div class="quiz-compose-body">
+            <div>
+              <p class="q-block-label">Enunciado</p>
+              <div class="q-lang-row">
+                <span class="q-lang-tag">EN</span>
+                <p class="q-ask q-field" contenteditable="true" data-inline-q="${i}" data-q-field="q" data-placeholder="Pregunta en inglés">${esc(q.q || "")}</p>
+              </div>
+              <div class="q-lang-row">
+                <span class="q-lang-tag">ES</span>
+                <p class="q-ask q-field" contenteditable="true" data-inline-q="${i}" data-q-field="qEs" data-placeholder="Pregunta en español">${esc(q.qEs || "")}</p>
+              </div>
+            </div>
+            <div>
+              <p class="q-block-label">Opciones de respuesta</p>
+              <div class="q-options-block">${optRows}</div>
+              <button type="button" class="btn btn-sm q-add-opt" data-add-opt="${i}">+ Agregar respuesta</button>
+            </div>
+            <div>
+              <p class="q-block-label">Explicación al acertar</p>
+              <div class="q-feedback-row">
+                <div class="q-lang-row">
+                  <span class="q-lang-tag">EN</span>
+                  <textarea data-inline-why="${i}" data-why-field="why" placeholder="Por qué esta respuesta es correcta (inglés)">${esc(q.why || "")}</textarea>
+                </div>
+                <div class="q-lang-row">
+                  <span class="q-lang-tag">ES</span>
+                  <textarea data-inline-why="${i}" data-why-field="whyEs" placeholder="Por qué esta respuesta es correcta (español)">${esc(q.whyEs || "")}</textarea>
+                </div>
+              </div>
             </div>
           </div>
         </article>`;
       }).join("");
       return `<section class="quiz-compose">
-        <h3>Preguntas y respuestas</h3>
-        ${cards || "<p class=\"hint\">Todavía no hay preguntas.</p>"}
-        <button type="button" class="btn" data-add-q>Agregar pregunta</button>
+        <div class="quiz-compose-header">
+          <h3>Preguntas y respuestas</h3>
+          <p>Marca una opción como correcta en cada pregunta. El operador necesita ≥70% para aprobar la evaluación.</p>
+        </div>
+        ${cards || "<p class=\"quiz-compose-empty\">Todavía no hay preguntas. Añade la primera abajo.</p>"}
+        <div class="quiz-compose-footer">
+          <button type="button" class="btn" data-add-q>+ Agregar pregunta</button>
+        </div>
       </section>`;
+    }
+
+    function canEditSlideFields() {
+      return state.compose || state.admin;
+    }
+
+    function leadDisplayEnabled(page) {
+      if (page.showLead === false) return false;
+      if (page.showLead === true) return true;
+      return !!String(page.lead || "").trim();
+    }
+
+    function titleDisplayEnabled(page, isCont) {
+      if (page.showTitle === false) return false;
+      if (page.showTitle === true) return true;
+      if (isCont) return true;
+      return !!String(page.title || "").trim();
+    }
+
+    function renderTitleRegion(page, isCont, coverOnlyHero, displayTitle) {
+      if (coverOnlyHero) return "";
+      const editing = canEditSlideFields();
+      const enabled = titleDisplayEnabled(page, isCont);
+
+      if (!enabled) {
+        if (!editing) return "";
+        return `<div class="title-wrap title-wrap--off">
+          <button type="button" class="btn ghost lead-toggle" data-toggle-title>Mostrar título</button>
+        </div>`;
+      }
+
+      const titleAttrs = editing
+        ? 'contenteditable="true" data-inline-p="title" data-placeholder="Título (opcional)"'
+        : "";
+      const emptyClass = !String(isCont ? displayTitle : page.title || "").trim() ? " title--empty" : "";
+      const hideBtn = editing
+        ? '<button type="button" class="title-hide-btn" data-toggle-title aria-label="Ocultar título">×</button>'
+        : "";
+      const inner = isCont
+        ? `<h2 class="title-continued${emptyClass}" ${titleAttrs}>${esc(displayTitle)}</h2>`
+        : `<h2 class="${emptyClass.trim()}" ${titleAttrs}>${esc(page.title || "")}</h2>`;
+      return `<div class="title-wrap">${hideBtn}${inner}</div>`;
+    }
+
+    function renderLeadRegion(page, isCont, coverOnlyHero) {
+      if (coverOnlyHero) return "";
+      const editing = canEditSlideFields();
+      if (isCont && !String(page.lead || "").trim() && !editing && page.showLead !== true) return "";
+
+      if (!leadDisplayEnabled(page)) {
+        if (!editing) return "";
+        return `<div class="lead-wrap lead-wrap--off">
+          <button type="button" class="btn ghost lead-toggle" data-toggle-lead>Mostrar idea principal</button>
+        </div>`;
+      }
+
+      const leadAttrs = editing
+        ? (isCont
+          ? 'contenteditable="true" data-inline-p="lead" data-placeholder="Opcional en continuación"'
+          : 'contenteditable="true" data-inline-p="lead" data-placeholder="Idea principal (opcional)"')
+        : "";
+      const emptyClass = !String(page.lead || "").trim() ? " lead--empty" : "";
+      const hideBtn = editing
+        ? '<button type="button" class="lead-hide-btn" data-toggle-lead aria-label="Ocultar idea principal">×</button>'
+        : "";
+      return `<div class="lead-wrap">${hideBtn}<p class="lead${emptyClass}" ${leadAttrs}>${esc(page.lead || "")}</p></div>`;
     }
 
     function renderPage(noAnim = false) {
@@ -4057,10 +5090,11 @@
       const displayKicker = isCont ? (anchor?.kicker || page.kicker) : page.kicker;
       const closer = isCloser(page);
       const layout = slideLayout(page);
+      const coverOnlyHero = pageUsesCoverHero(page);
       const name = state.operator.trim();
       const hello = name
         ? (closer ? `Ready, ${esc(name)}? Recap this chapter.` : `Hi, ${esc(name)}. Keep going.`)
-        : (closer ? "Recap this chapter, then check yourself." : "Type your name on the left to personalize this deck.");
+        : (closer ? "Recap this chapter, then check yourself." : "");
       const alertCls = hasUnsavedChanges ? " unsaved-alert" : "";
       const adminBar = state.compose
         ? `<div class="admin-banner">Editando en el visor <span class="version-tools"><button type="button" class="btn ghost" data-undo>Deshacer</button><button type="button" class="btn ghost" data-versions>Versiones</button><span class="compose-save" id="composeSave">${esc(saveStatus)}</span></span></div><div class="version-panel" id="versionPanel" hidden></div>`
@@ -4080,18 +5114,22 @@
         ${adminBar}
         <article class="slide-board ${layout}${noAnim ? ' no-anim' : ''}">
           ${logoHtmlTop}
-          <div class="slide-content-wrapper" style="margin: auto 0;">
-            <p class="hello">${hello}</p>
+          <div class="slide-content-wrapper${coverOnlyHero ? " slide-content-wrapper--cover" : ""}">
+            ${coverOnlyHero || !hello ? "" : `<p class="hello">${hello}</p>`}
             ${isCont && state.compose && anchor ? `<p class="continuation-hint">Sigue el mismo encabezado que «${esc(anchor.title)}». <button type="button" class="btn ghost" data-go="${esc(anchor.id)}">Ir al inicio del tema</button></p>` : ""}
-            <p class="kicker" ${state.compose && !isCont ? 'contenteditable="true" data-inline-p="kicker"' : ''}>${esc(displayKicker)}</p>
-            ${isCont
-              ? `<h2 class="title-continued">${esc(displayTitle)}</h2>`
-              : `<h2 ${state.admin ? 'contenteditable="true" data-inline-p="title"' : ''}>${esc(page.title)}</h2>`}
-            ${(isCont && !String(page.lead || "").trim() && !state.compose) ? "" : `<p class="lead" ${state.compose && !isCont ? 'contenteditable="true" data-inline-p="lead"' : (state.compose && isCont ? 'contenteditable="true" data-inline-p="lead" placeholder="Opcional en continuación"' : (state.admin ? 'contenteditable="true" data-inline-p="lead"' : ""))}>${esc(page.lead || "")}</p>`}
+            ${coverOnlyHero && !state.compose ? "" : `<p class="kicker" ${state.compose && !isCont ? 'contenteditable="true" data-inline-p="kicker"' : ''}>${esc(displayKicker)}</p>`}
+            ${coverOnlyHero
+              ? (state.compose ? `<p class="compose-paste-hint" style="margin:0 0 12px">Título principal: edítalo dentro de la tarjeta de carátula.</p>` : "")
+              : renderTitleRegion(page, isCont, coverOnlyHero, displayTitle)}
+            ${renderLeadRegion(page, isCont, coverOnlyHero)}
             ${(page.blocks || []).map((b, i) => composeWrap(renderBlock(b, page.id, i), i)).join("")}
             ${composeBar()}
-            ${closer ? narratorCard(page) : ""}
-            ${closer ? quizBlock(page) : ""}
+            ${showNarratorCoach(page) ? narratorCard(page) : ""}
+            ${isQuizSlide(page)
+              ? (state.compose
+                ? `<div class="quiz-preview-mount" data-quiz-preview-mount>${quizPreviewBar()}${quizBlock(page, { previewOnly: true })}</div>`
+                : quizBlock(page))
+              : ""}
             ${quizComposer(page)}
             ${logoHtmlContent}
           </div>
@@ -4112,26 +5150,199 @@
       return "Slide";
     }
 
+    function contentNavLabel(page) {
+      const title = String(page?.title || "").trim();
+      if (title) return title;
+      const snippet = String(page?.blocks?.[0]?.text || "").trim().slice(0, 44);
+      if (snippet) return snippet;
+      return "Contenido";
+    }
+
+    function isContentNavPage(page) {
+      const level = inferSectionLevel(page);
+      return level === "content" || level === "continuation" || page.slideKind === "content" || page.slideKind === "continuation";
+    }
+
     function pageNavLabel(page) {
-      if (!isContinuationPage(page)) return page.title;
+      if (!isContinuationPage(page)) {
+        if (isContentNavPage(page)) return contentNavLabel(page);
+        const title = String(page.title || "").trim();
+        return title || String(page.group || "").trim() || "Slide";
+      }
       const snippet = String(page.blocks?.[0]?.text || page.lead || "").trim().slice(0, 36);
       return snippet ? `↳ ${snippet}` : "↳ Continuación";
+    }
+
+    function navGroupLabel(group, items) {
+      const list = Array.isArray(items) ? items : [items];
+      const sub = list.find(p => inferSectionLevel(p) === "subchapter" || p.slideKind === "subchapter");
+      if (!sub) {
+        if (list.length === 1) return contentNavLabel(list[0]);
+        return "Contenido";
+      }
+      const title = String(sub.title || "").trim();
+      if (title) return title;
+      return group || "Submódulo";
+    }
+
+    function nextSubmoduleTitle(chapter) {
+      const base = "Nuevo submódulo";
+      const exists = name => pages().some(p => p.chapter === chapter && (p.group === name || p.title === name));
+      if (!exists(base)) return base;
+      let n = 2;
+      while (exists(`${base} ${n}`)) n++;
+      return `${base} ${n}`;
+    }
+
+    function syncSubmoduleGroupName(page, previousGroup) {
+      const level = inferSectionLevel(page);
+      if (level !== "subchapter" && page.slideKind !== "subchapter") return;
+      const nextGroup = String(page.title || "").trim();
+      if (!nextGroup) return;
+      const oldGroup = previousGroup != null ? previousGroup : page.group;
+      if (oldGroup === nextGroup && page.group === nextGroup) return;
+      pages().forEach(p => {
+        if (p.chapter === page.chapter && p.group === oldGroup) p.group = nextGroup;
+      });
+    }
+
+    function navGroupChildPages(items) {
+      if (items.length <= 1) return isContentNavPage(items[0]) ? items : [];
+      const subchapterIds = new Set(
+        items
+          .filter(p => inferSectionLevel(p) === "subchapter" || p.slideKind === "subchapter")
+          .map(p => p.id),
+      );
+      if (!subchapterIds.size) return items;
+      return items.filter(p => !subchapterIds.has(p.id));
+    }
+
+    function groupAnchorPage(items) {
+      return items.find(p => inferSectionLevel(p) === "subchapter" || p.slideKind === "subchapter") || items[0];
+    }
+
+    function submoduleContextFor(page) {
+      if (!page) return null;
+      if (inferSectionLevel(page) === "subchapter" || page.slideKind === "subchapter") {
+        return {
+          chapter: page.chapter,
+          group: page.group,
+          label: navGroupLabel(page.group, page),
+        };
+      }
+      if (page.group && page.group !== page.chapter) {
+        const inGroup = pages().filter(p => p.chapter === page.chapter && p.group === page.group);
+        if (inGroup.some(p => inferSectionLevel(p) === "subchapter" || p.slideKind === "subchapter")) {
+          return {
+            chapter: page.chapter,
+            group: page.group,
+            label: navGroupLabel(page.group, inGroup),
+          };
+        }
+      }
+      return null;
+    }
+
+    function lastPageIndexInGroup(chapter, group) {
+      let last = -1;
+      pages().forEach((p, i) => {
+        if (p.chapter === chapter && p.group === group) last = i;
+      });
+      return last;
+    }
+
+    function renderPinnedNavItems() {
+      return pages()
+        .filter(isPinnedOutlinePage)
+        .map(p => {
+          const label = pageKindLabel(p);
+          const read = !!state.read[p.id];
+          const active = p.id === state.page;
+          const title = String(p.title || "").trim();
+          const titleNote =
+            title && title !== label
+              ? `<small>${esc(pageNavLabel(p))}</small>`
+              : "";
+          return `<section class="nav-chapter nav-chapter--pinned">
+            <div class="nav-page-row nav-page-row--pinned">
+              <button type="button" class="nav-pinned ${active ? "active" : ""} ${read ? "read" : ""}" data-go="${esc(p.id)}">
+                <span><b>${esc(label)}</b>${titleNote}</span>
+              </button>
+            </div>
+          </section>`;
+        })
+        .join("");
+    }
+
+    function renderSoloChapterNav(chapter, page) {
+      const read = !!state.read[page.id];
+      const active = page.id === state.page;
+      const done = isQuizSlide(page) && state.done[page.id]?.pass;
+      const reorder = state.compose ? navReorderHtml("data-move-chapter", chapter) : "";
+      const kind = state.compose ? `<small>${esc(pageKindLabel(page))}</small>` : "";
+      return `<section class="nav-chapter nav-chapter--solo">
+        <div class="nav-page-row nav-page-row--pinned">
+          ${reorder}
+          <button type="button" class="nav-pinned ${active ? "active" : ""} ${read ? "read" : ""} ${done ? "done" : ""}" data-go="${esc(page.id)}">
+            <span><b>${esc(chapter)}</b>${kind}</span>
+          </button>
+        </div>
+      </section>`;
+    }
+
+    function isChapterIntroGroup(chapter, group, items) {
+      if (items.length !== 1) return false;
+      if (group !== chapter) return false;
+      const p = items[0];
+      return inferSectionLevel(p) === "chapter" || p.slideKind === "chapter";
+    }
+
+    function renderSoloContentNav(page) {
+      const read = !!state.read[page.id];
+      const active = page.id === state.page;
+      const done = isQuizSlide(page) && state.done[page.id]?.pass;
+      const reorder = state.compose ? navReorderHtml("data-move-outline-page", page.id) : "";
+      const kind = state.compose ? `<small>${esc(pageKindLabel(page))}</small> ` : "";
+      return `<div class="nav-page-row nav-page-row--content-solo">
+        ${reorder}
+        <button type="button" class="${active ? "active" : ""} ${read ? "read" : ""} ${done ? "done" : ""}" data-go="${esc(page.id)}">
+          ${kind}<span class="dot"></span>${esc(contentNavLabel(page))}
+        </button>
+      </div>`;
+    }
+
+    function renderSoloGroupNav(chapter, group, page) {
+      if (isContentNavPage(page)) return renderSoloContentNav(page);
+      const read = !!state.read[page.id];
+      const active = page.id === state.page;
+      const done = isQuizSlide(page) && state.done[page.id]?.pass;
+      const reorder = state.compose ? navReorderHtml("data-move-group", `${chapter}\u241f${group}`) : "";
+      const kind = state.compose ? `<small>${esc(pageKindLabel(page))}</small>` : "";
+      return `<div class="nav-group-head nav-group-head--solo">
+        ${reorder}
+        <button type="button" class="subchapter-nav nav-group-solo ${active ? "active open" : ""} ${read ? "read" : ""} ${done ? "done" : ""}" data-go="${esc(page.id)}">
+          <span><b>${esc(navGroupLabel(group, page))}</b>${kind}</span>
+        </button>
+      </div>`;
     }
 
     function renderNav() {
       const nav = document.getElementById("nav");
       const current = pageById(state.page);
-      const chapters = [];
-      pages().forEach(p => {
-        const chapter = p.chapter || p.group;
-        if (!chapters.includes(chapter)) chapters.push(chapter);
-      });
+      const chapters = orderedChapters();
 
-      nav.innerHTML = chapters.map(chapter => {
-        const chapterPages = pages().filter(p => (p.chapter || p.group) === chapter);
+      nav.innerHTML = renderPinnedNavItems() + chapters.map(chapter => {
+        const chapterPages = pagesInChapter(chapter);
+        if (chapterPages.length === 1) {
+          const only = chapterPages[0];
+          if (isContentNavPage(only)) {
+            return `<section class="nav-chapter">${renderSoloContentNav(only)}</section>`;
+          }
+          return renderSoloChapterNav(chapter, only);
+        }
         const chapterOpen = (current.chapter || current.group) === chapter;
         const chapterRead = chapterPages.filter(p => state.read[p.id]).length;
-        const review = chapterPages.find(isCloser);
+        const review = chapterPages.find(isQuizSlide);
         const passed = review && state.done[review.id]?.pass;
         const groups = [];
         chapterPages.forEach(p => { if (!groups.includes(p.group)) groups.push(p.group); });
@@ -4147,23 +5358,32 @@
 
         const groupHtml = groups.map(group => {
           const items = chapterPages.filter(p => p.group === group);
-          const groupOpen = current.group === group;
+          if (isChapterIntroGroup(chapter, group, items)) return "";
+          if (items.length === 1) {
+            return renderSoloGroupNav(chapter, group, items[0]);
+          }
+          const hasSubchapter = items.some(p => inferSectionLevel(p) === "subchapter" || p.slideKind === "subchapter");
+          if (!hasSubchapter) {
+            return items.map(p => renderSoloContentNav(p)).join("");
+          }
+          const groupOpen = current.group === group && (current.chapter || current.group) === chapter;
           const groupRead = items.filter(p => state.read[p.id]).length;
+          const anchor = groupAnchorPage(items);
+          const childPages = navGroupChildPages(items);
           const groupHead = `
             <div class="nav-group-head">
               ${navReorderHtml("data-move-group", `${chapter}\u241f${group}`)}
-              <button class="subchapter-nav ${groupOpen ? "open" : ""}" data-go="${esc(items[0].id)}">
-                <span>${esc(group)}<small>${groupRead}/${items.length}</small></span>
-                <i>${groupOpen ? "−" : "+"}</i>
+              <button class="subchapter-nav ${groupOpen ? "open" : ""}" data-go="${esc(anchor.id)}">
+                <span>${esc(navGroupLabel(group, items))}<small>${groupRead}/${items.length}</small></span>
+                <i>${childPages.length ? (groupOpen ? "−" : "+") : ""}</i>
               </button>
             </div>`;
-          if (!groupOpen || (items.length === 1 && !state.compose)) return groupHead;
-          return groupHead + `<div class="nav-pages">${items.map(p => {
+          if (!childPages.length || !groupOpen) return groupHead;
+          return groupHead + `<div class="nav-pages">${childPages.map(p => {
             const read = !!state.read[p.id];
-            const done = isCloser(p) && state.done[p.id]?.pass;
-            const kind = state.compose ? `<small>${esc(pageKindLabel(p))}</small> ` : "";
+            const done = isQuizSlide(p) && state.done[p.id]?.pass;
             const pageReorder = state.compose ? navReorderHtml("data-move-outline-page", p.id) : "";
-            return `<div class="nav-page-row">${pageReorder}<button class="${p.id === state.page ? "active" : ""} ${read ? "read" : ""} ${done ? "done" : ""}" data-go="${esc(p.id)}">${kind}<span class="dot"></span>${esc(pageNavLabel(p))}</button></div>`;
+            return `<div class="nav-page-row">${pageReorder}<button class="${p.id === state.page ? "active" : ""} ${read ? "read" : ""} ${done ? "done" : ""}" data-go="${esc(p.id)}"><span class="dot"></span>${esc(pageNavLabel(p))}</button></div>`;
           }).join("")}</div>`;
         }).join("");
         return `<section class="nav-chapter">${chapterHead}<div class="nav-subchapters">${groupHtml}</div></section>`;
@@ -4310,8 +5530,20 @@
         ${field("Navbar tab / subchapter", { "data-p": "group" }, page.group || "")}
         ${field("Anchor", { "data-p": "anchor" }, page.anchor || "")}
         ${field("Section id", { "data-p": "id" }, page.id || "")}
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer">
+            <input type="checkbox" data-p-checked="showTitle" ${titleDisplayEnabled(page, isContinuationPage(page)) ? "checked" : ""} />
+            Mostrar título en la slide
+          </label>
+        </div>
         ${field("Title", { "data-p": "title" }, page.title || "")}
         ${field("Kicker", { "data-p": "kicker" }, page.kicker || "")}
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer">
+            <input type="checkbox" data-p-checked="showLead" ${leadDisplayEnabled(page) ? "checked" : ""} />
+            Mostrar idea principal en la slide
+          </label>
+        </div>
         ${field("Lead text", { "data-p": "lead" }, page.lead || "", "textarea")}
         ${field("Audio summary (spoken)", { "data-p": "audio" }, page.audio || "", "textarea")}
         ${field("Chapter summary · English", { "data-summary": "en" }, page.summary?.en || "", "textarea")}
@@ -4474,6 +5706,73 @@
       });
     }
 
+    function isOperatorView() {
+      return !state.admin;
+    }
+
+    function setOperatorNavOpen(open) {
+      state.operatorNavOpen = !!open;
+      syncOperatorNavUi();
+    }
+
+    function syncOperatorNavUi() {
+      const operatorView = isOperatorView();
+      const app = document.getElementById("app");
+      const toggle = document.getElementById("navToggle");
+      const backdrop = document.getElementById("navBackdrop");
+      if (!app) return;
+      document.body.classList.toggle("operator-mode", operatorView);
+      app.classList.toggle("operator-mode", operatorView);
+      app.classList.toggle("nav-drawer-open", operatorView && state.operatorNavOpen);
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", operatorView && state.operatorNavOpen ? "true" : "false");
+      }
+      if (backdrop) {
+        backdrop.setAttribute("aria-hidden", operatorView && state.operatorNavOpen ? "false" : "true");
+      }
+    }
+
+    function notifyParentViewMode() {
+      if (window.parent === window || !VIEWER_EDIT) return;
+      try {
+        window.parent.postMessage(
+          { type: "iom-view-mode-changed", mode: state.admin ? "admin" : "operator" },
+          location.origin
+        );
+      } catch {
+        /* ignore */
+      }
+    }
+
+    function setViewerRoleMode(asAdmin, options = {}) {
+      if (asAdmin) {
+        if (VIEWER_PUBLISHED) return;
+        state.admin = true;
+        state.role = "administrator";
+        state.compose = VIEWER_EDIT;
+        state.editing = !VIEWER_EDIT;
+        state.operatorNavOpen = false;
+        sessionStorage.setItem("iom-admin", "1");
+      } else {
+        if (!options.skipUnsavedCheck && hasUnsavedChanges) {
+          if (confirm("You have unsaved changes. Do you want to discard them?")) {
+            localStorage.removeItem("iom-draft-content");
+            localStorage.removeItem("iom-draft-settings");
+            location.reload();
+          }
+          return;
+        }
+        state.admin = false;
+        state.role = "operator";
+        state.editing = false;
+        state.compose = false;
+        sessionStorage.removeItem("iom-admin");
+      }
+      syncOperatorNavUi();
+      notifyParentViewMode();
+      render();
+    }
+
     function render() {
       const sideTitle = document.querySelector("aside.nav h1");
       const sideSub = document.querySelector("aside.nav .sub");
@@ -4483,6 +5782,7 @@
       }
       document.querySelector("aside.nav .role-box")?.classList.toggle("hidden", VIEWER_PUBLISHED);
       document.getElementById("opBox")?.classList.toggle("hidden", state.admin || state.compose);
+      syncOperatorNavUi();
       renderPage();
       renderNav();
       renderEditor();
@@ -4606,8 +5906,25 @@
         renderPage(true);
         return;
       }
+      if (el.dataset.pChecked) {
+        page[el.dataset.pChecked] = el.checked;
+        saveContent();
+        renderPage(true);
+        return;
+      }
       if (el.dataset.p) {
+        const previousGroup = page.group;
         page[el.dataset.p] = el.type === "number" ? Number(el.value) : el.value;
+        if (el.dataset.p === "lead" && !String(page.lead || "").trim()) {
+          page.showLead = false;
+        } else if (el.dataset.p === "lead" && String(page.lead || "").trim()) {
+          page.showLead = true;
+        }
+        if (el.dataset.p === "title") {
+          if (!String(page.title || "").trim()) page.showTitle = false;
+          else page.showTitle = true;
+          syncSubmoduleGroupName(page, previousGroup);
+        }
         if (el.dataset.p === "id") state.page = page.id;
         saveContent();
         renderPage(true);
@@ -4643,6 +5960,9 @@
         block.rows = el.value.split("\n").map(line => line.split("|").map(s => s.trim()));
       } else {
         block[f] = el.value;
+        if (block.type === "list" && f === "title") {
+          block.showTitle = !!String(block.title || "").trim();
+        }
       }
       saveContent();
       renderPage(true);
@@ -4655,7 +5975,7 @@
         callout: { type, text: "Note for the operator." },
         warn: { type, text: "Warning." },
         ok: { type, text: "Healthy condition." },
-        list: { type, title: "List", items: ["Item 1", "Item 2"] },
+        list: { type, title: "", showTitle: false, items: ["Item 1", "Item 2"] },
         steps: { type, title: "Steps", items: ["Step 1", "Step 2"] },
         table: { type, headers: ["Col A", "Col B", "Col C"], rows: [["", "", ""], ["", "", ""]] },
         "inline-image": { type: "inline-image", src: "", caption: "", mediaMaxHeight: 320, align: "center" },
@@ -4680,33 +6000,21 @@
       renderNav();
     });
 
-    document.getElementById("roleOp").addEventListener("click", () => {
-      if (hasUnsavedChanges) {
-        if (confirm("You have unsaved changes. Do you want to discard them?")) {
-          localStorage.removeItem("iom-draft-content");
-          localStorage.removeItem("iom-draft-settings");
-          location.reload();
-        }
-        return;
-      }
-      state.admin = false;
-      state.role = "operator";
-      state.editing = false;
-      state.compose = false;
-      sessionStorage.removeItem("iom-admin");
-      render();
-    });
-    document.getElementById("roleAd").addEventListener("click", () => {
-      if (VIEWER_PUBLISHED) return;
-      state.admin = true;
-      state.role = "administrator";
-      state.compose = VIEWER_EDIT;
-      state.editing = !VIEWER_EDIT;
-      sessionStorage.setItem("iom-admin", "1");
-      render();
+    document.getElementById("roleOp").addEventListener("click", () => setViewerRoleMode(false));
+    document.getElementById("roleAd").addEventListener("click", () => setViewerRoleMode(true));
+    window.addEventListener("message", e => {
+      if (e.origin !== location.origin) return;
+      if (e.data?.type !== "iom-view-mode") return;
+      setViewerRoleMode(e.data.mode === "admin", { skipUnsavedCheck: true });
     });
     document.getElementById("themeDark").addEventListener("click", () => applyTheme("dark"));
     document.getElementById("themeLight").addEventListener("click", () => applyTheme("light"));
+
+    document.getElementById("navToggle")?.addEventListener("click", () => {
+      setOperatorNavOpen(!state.operatorNavOpen);
+    });
+    document.getElementById("navClose")?.addEventListener("click", () => setOperatorNavOpen(false));
+    document.getElementById("navBackdrop")?.addEventListener("click", () => setOperatorNavOpen(false));
 
     document.getElementById("editor").addEventListener("input", e => {
       if (e.target.dataset.setting) {
@@ -4730,6 +6038,10 @@
         return;
       }
       if (e.target.matches("input, textarea, select")) applyEditorInput(e.target);
+    });
+
+    document.getElementById("editor").addEventListener("change", e => {
+      if (e.target.matches("[data-p-checked]")) applyEditorInput(e.target);
     });
 
     document.getElementById("editor").addEventListener("click", e => {
@@ -4782,18 +6094,31 @@
     });
 
     document.getElementById("main").addEventListener("input", e => {
-      if (!state.admin) return;
+      if (!canEditSlideFields()) return;
       if (e.target.matches("[data-inline-p]")) {
         const page = currentPage();
         const field = e.target.dataset.inlineP;
         const previous = page[field];
+        const previousGroup = page.group;
         page[field] = e.target.innerText;
-        if (field === "title" && (page.slideKind === "chapter" || page.sectionLevel === "chapter")) {
+        if (field === "lead") {
+          const text = e.target.innerText.trim();
+          page.showLead = text ? true : false;
+        }
+        if (field === "title") {
+          const text = e.target.innerText.trim();
+          page.showTitle = text ? true : false;
+        }
+        if (field === "title" && String(page.title || "").trim() && (page.slideKind === "chapter" || page.sectionLevel === "chapter")) {
           pages().forEach(item => {
             if (item.chapter === previous) item.chapter = page.title;
           });
           if (page.group === previous) page.group = page.title;
           page.chapter = page.title;
+          renderNav();
+        }
+        if (field === "title") {
+          syncSubmoduleGroupName(page, previousGroup);
           renderNav();
         }
         if (field === "title" && !isContinuationPage(page)) {
@@ -4804,34 +6129,16 @@
             if (p.continuationOf === page.id) p.kicker = page.kicker;
           });
         }
+        if (field === "title" && isCoverPage(page)) {
+          if (content.meta) content.meta.title = page.title;
+          syncCoverTitleInHtml(page);
+        }
         saveContent();
-      } else if (e.target.matches("[data-inline-q]")) {
-        const question = (currentPage().quiz || [])[Number(e.target.dataset.inlineQ)];
-        const field = e.target.dataset.qField || "q";
-        if (question) {
-          question[field] = e.target.innerText;
-          saveContent();
-        }
-      } else if (e.target.matches("[data-inline-opt]")) {
-        const question = (currentPage().quiz || [])[Number(e.target.dataset.inlineOpt)];
-        const index = Number(e.target.dataset.optI);
-        const lang = e.target.dataset.optLang === "es" ? "es" : "en";
-        if (question && question.options) {
-          if (lang === "es") {
-            question.optionsEs = question.optionsEs || question.options.slice();
-            question.optionsEs[index] = e.target.innerText;
-          } else {
-            question.options[index] = e.target.innerText;
-          }
-          saveContent();
-        }
-      } else if (e.target.matches("[data-inline-why]")) {
-        const question = (currentPage().quiz || [])[Number(e.target.dataset.inlineWhy)];
-        const field = e.target.dataset.whyField || "why";
-        if (question) {
-          question[field] = e.target.value;
-          saveContent();
-        }
+      } else if (e.target.matches("[data-inline-q], [data-inline-opt], [data-inline-why]")) {
+        const page = currentPage();
+        applyQuizFieldFromElement(e.target, page);
+        saveContent();
+        refreshQuizPreviewSection(page);
       } else if (e.target.matches("[data-inline-photo-caption]")) {
         const [bi, n] = e.target.dataset.inlinePhotoCaption.split(":").map(Number);
         const item = currentPage().blocks?.[bi]?.items?.[n];
@@ -4867,9 +6174,17 @@
         if (langKey === "en" || langKey === "es") page.summary[langKey] = e.target.innerText;
         saveContent();
       } else if (e.target.matches("[data-inline-html]")) {
-        const block = currentPage().blocks[Number(e.target.dataset.inlineHtml)];
+        const page = currentPage();
+        const block = page.blocks[Number(e.target.dataset.inlineHtml)];
         if (block) {
           block.html = cleanManualHtml(e.target);
+          if (isCoverPage(page)) {
+            const h = e.target.querySelector(".cover-hero h2");
+            if (h?.textContent?.trim()) {
+              page.title = h.textContent.trim();
+              if (content.meta) content.meta.title = page.title;
+            }
+          }
           saveContent();
         }
       } else if (e.target.matches("[data-inline-b]")) {
@@ -4877,6 +6192,9 @@
         const block = page.blocks[Number(e.target.dataset.inlineB)];
         if (block) {
           block[e.target.dataset.inlineF] = e.target.innerText;
+          if (block.type === "list" && e.target.dataset.inlineF === "title") {
+            block.showTitle = !!e.target.innerText.trim();
+          }
           saveContent();
         }
       } else if (e.target.matches("[data-inline-items]")) {
@@ -4898,6 +6216,29 @@
       }
     });
 
+    document.getElementById("main").addEventListener(
+      "focusout",
+      e => {
+        if (!canEditSlideFields()) return;
+        if (e.target.matches("[data-inline-q], [data-inline-opt], [data-inline-why]")) {
+          const page = currentPage();
+          applyQuizFieldFromElement(e.target, page);
+          saveContent();
+          refreshQuizPreviewSection(page);
+        }
+      },
+      true,
+    );
+
+    document.getElementById("main").addEventListener(
+      "pointerdown",
+      e => {
+        if (!e.target.closest(".quiz-compose button")) return;
+        syncQuizComposerFromDom();
+      },
+      true,
+    );
+
     document.getElementById("main").addEventListener("input", e => {
       const heightRange = e.target.closest("[data-inline-image-height]");
       if (heightRange) {
@@ -4916,17 +6257,21 @@
     });
 
     document.getElementById("main").addEventListener("paste", e => {
-      if (!state.compose) return;
+      if (!canEditSlideFields()) return;
       if (e.target.matches("input, textarea, select")) return;
+      if (e.target.closest("[data-inline-q], [data-inline-opt], [data-inline-why]")) return;
 
       const imageItem = [...(e.clipboardData?.items || [])].find(it => it.type.startsWith("image/"));
-      if (imageItem) {
+      const htmlImageSrc = !imageItem ? firstImageSrcFromClipboardHtml(e.clipboardData) : "";
+      if (imageItem || htmlImageSrc) {
         e.preventDefault();
-        void insertPastedImageBlock(imageItem.getAsFile());
+        const ctx = pasteImageContextFromTarget(e.target);
+        const source = imageItem ? imageItem.getAsFile() : htmlImageSrc;
+        void insertPastedImageBlock(source, ctx);
         return;
       }
 
-      if (e.target.closest("[data-inline-q], [data-inline-opt], [data-inline-why]")) return;
+      if (!state.compose) return;
 
       const inTableCell = e.target.matches("[data-inline-table]");
       if (e.target.isContentEditable && !inTableCell) return;
@@ -4990,25 +6335,123 @@
       render();
     }
 
-    async function insertPastedImageBlock(file) {
-      if (!file) return;
-      if (!isAllowedMediaFile(file, "image")) {
-        alert("Formato de imagen no reconocido.");
-        return;
+    const SPLITTABLE_INLINE_BLOCK_TYPES = new Set(["text", "heading", "callout", "warn", "ok"]);
+
+    function duplicateTextualBlock(block, text) {
+      if (block.type === "heading") return { type: "heading", level: block.level || 3, text };
+      if (block.type === "callout") return { type: "callout", text };
+      if (block.type === "warn") return { type: "warn", text };
+      if (block.type === "ok") return { type: "ok", text };
+      return { type: "text", text };
+    }
+
+    function caretSplitInElement(el) {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount || !el.contains(sel.anchorNode)) {
+        const full = (el.innerText || "").replace(/\u00a0/g, " ");
+        return { before: full, after: "" };
       }
-      if (file.size > MEDIA_MAX_IMAGE_BYTES) {
-        alert(`La imagen pesa ${formatBytes(file.size)}. Máximo ${formatBytes(MEDIA_MAX_IMAGE_BYTES)}.`);
-        return;
+      const range = sel.getRangeAt(0);
+      const pre = range.cloneRange();
+      pre.selectNodeContents(el);
+      pre.setEnd(range.endContainer, range.endOffset);
+      const before = pre.toString().replace(/\u00a0/g, " ");
+      const full = (el.innerText || "").replace(/\u00a0/g, " ");
+      return { before, after: full.slice(before.length) };
+    }
+
+    function pasteImageContextFromTarget(target) {
+      const inlineEl = target.closest?.("[data-inline-b][data-inline-f='text']");
+      if (inlineEl) {
+        const bi = Number(inlineEl.dataset.inlineB);
+        const block = currentPage().blocks?.[bi];
+        if (block && SPLITTABLE_INLINE_BLOCK_TYPES.has(block.type)) {
+          const { before, after } = caretSplitInElement(inlineEl);
+          return { insertAfterIndex: bi, split: { before, after } };
+        }
       }
+      const htmlEl = target.closest?.("[data-inline-html]");
+      if (htmlEl) {
+        const bi = Number(htmlEl.dataset.inlineHtml);
+        if (!Number.isNaN(bi)) return { insertAfterIndex: bi };
+      }
+      return { insertAfterIndex: null, split: null };
+    }
+
+    function firstImageSrcFromClipboardHtml(clipboardData) {
+      const html = clipboardData?.getData("text/html") || "";
+      if (!html.trim()) return "";
       try {
-        const dataUrl = await compressImageFile(file);
-        appendBlockToCurrentSlide({
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        return (doc.querySelector("img")?.getAttribute("src") || "").trim();
+      } catch {
+        return "";
+      }
+    }
+
+    async function resolvePastedImageSrc(source) {
+      if (source instanceof File) {
+        if (!isAllowedMediaFile(source, "image")) {
+          alert("Formato de imagen no reconocido.");
+          return "";
+        }
+        if (source.size > MEDIA_MAX_IMAGE_BYTES) {
+          alert(`La imagen pesa ${formatBytes(source.size)}. Máximo ${formatBytes(MEDIA_MAX_IMAGE_BYTES)}.`);
+          return "";
+        }
+        return await compressImageFile(source);
+      }
+      const src = String(source || "").trim();
+      if (!src) return "";
+      if (src.startsWith("data:")) {
+        try {
+          const blob = await (await fetch(src)).blob();
+          const file = new File([blob], "pasted.png", { type: blob.type || "image/png" });
+          if (file.size > MEDIA_MAX_IMAGE_BYTES) {
+            alert(`La imagen pesa ${formatBytes(file.size)}. Máximo ${formatBytes(MEDIA_MAX_IMAGE_BYTES)}.`);
+            return "";
+          }
+          return await compressImageFile(file);
+        } catch {
+          return src;
+        }
+      }
+      if (/^https?:\/\//i.test(src)) return src;
+      return "";
+    }
+
+    async function insertPastedImageBlock(source, context = {}) {
+      if (!source) return;
+      const { insertAfterIndex = null, split = null } = context;
+      try {
+        const dataUrl = await resolvePastedImageSrc(source);
+        if (!dataUrl) return;
+        const page = currentPage();
+        page.blocks = page.blocks || [];
+        const imageBlock = {
           type: "inline-image",
           src: dataUrl,
           caption: "",
           mediaMaxHeight: 320,
-          align: "center"
-        });
+          align: "center",
+        };
+        const toInsert = [imageBlock];
+        if (split != null && insertAfterIndex != null) {
+          const block = page.blocks[insertAfterIndex];
+          if (block && SPLITTABLE_INLINE_BLOCK_TYPES.has(block.type)) {
+            block.text = split.before;
+            if (String(split.after || "").trim()) {
+              toInsert.push(duplicateTextualBlock(block, split.after));
+            }
+          }
+        }
+        const at =
+          insertAfterIndex != null && insertAfterIndex >= 0
+            ? insertAfterIndex + 1
+            : page.blocks.length;
+        page.blocks.splice(at, 0, ...toInsert);
+        saveContent();
+        render();
       } catch (err) {
         console.error(err);
         alert("No se pudo pegar la imagen.");
@@ -5246,27 +6689,92 @@
       saveContent();
     }
 
-    function insertSlideAfterCurrent() {
+    const SWAL_POPUP = {
+      heightAuto: false,
+      buttonsStyling: false,
+      reverseButtons: true,
+      focusConfirm: false,
+      allowOutsideClick: false,
+      customClass: {
+        popup: "os-swal",
+        actions: "os-swal-actions",
+        confirmButton: "os-swal-ok",
+        denyButton: "os-swal-deny",
+        cancelButton: "os-swal-cancel",
+      },
+    };
+
+    async function askSlideSubmoduleScope(label) {
+      if (typeof Swal === "undefined") {
+        return confirm(
+          `¿Esta slide forma parte del submódulo «${label}»?\n\nAceptar = dentro. Cancelar = independiente.`,
+        );
+      }
+      const result = await Swal.fire({
+        ...SWAL_POPUP,
+        title: "¿Dónde va esta slide?",
+        html: `<p class="os-swal-note">Submódulo: <strong>${esc(label)}</strong></p>
+          <p class="os-swal-note" style="margin-top:10px">Elige si la nueva lámina vive <strong>dentro</strong> de ese submódulo o como entrada <strong>independiente</strong> del módulo.</p>`,
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: "Dentro del submódulo",
+        denyButtonText: "Independiente",
+        cancelButtonText: "Cancelar",
+      });
+      if (result.isConfirmed) return true;
+      if (result.isDenied) return false;
+      return null;
+    }
+
+    async function insertContentSlide(overrides = {}) {
       const cur = currentPage();
-      const id = "sec-" + Date.now();
-      content.pages.splice(pages().findIndex(p => p.id === state.page) + 1, 0, {
+      const ctx = submoduleContextFor(cur);
+      let chapter = cur.chapter || moduleName();
+      let group = cur.group || "Contenido";
+      let insertIndex = pages().findIndex(p => p.id === state.page) + 1;
+
+      const id = overrides.id || ("sec-" + Date.now());
+
+      if (ctx) {
+        const label = ctx.label || ctx.group;
+        const inside = await askSlideSubmoduleScope(label);
+        if (inside === null) return;
+        chapter = ctx.chapter;
+        insertIndex = lastPageIndexInGroup(ctx.chapter, ctx.group) + 1;
+        group = inside ? ctx.group : id;
+        if (!inside) {
+          overrides.kicker = overrides.kicker || "Contenido";
+          overrides.slideKind = "content";
+          overrides.sectionLevel = "content";
+        }
+      } else if (overrides.group != null) {
+        group = overrides.group;
+      }
+      const page = {
         id,
-        chapter: cur.chapter || "Manual",
-        group: cur.group || "Contenido",
+        chapter,
+        group,
         anchor: "",
-        title: "Nueva slide",
-        kicker: cur.kicker || "Contenido",
-        lead: "Escribe la idea principal.",
-        slideKind: "content",
-        sectionLevel: "content",
+        title: overrides.title ?? "",
+        kicker: overrides.kicker || "Contenido",
+        lead: "",
+        showLead: false,
+        showTitle: overrides.showTitle ?? false,
+        slideKind: overrides.slideKind || "content",
+        sectionLevel: overrides.sectionLevel || "content",
         audio: "",
         summary: { en: "", es: "" },
         blocks: [{ type: "text", text: "Nuevo párrafo" }],
-        quiz: []
-      });
+        quiz: [],
+      };
+      content.pages.splice(insertIndex < 0 ? content.pages.length : insertIndex, 0, page);
       state.page = id;
       saveContent();
       render();
+    }
+
+    function insertSlideAfterCurrent() {
+      void insertContentSlide();
     }
 
     function insertContinuationAfterCurrent() {
@@ -5346,7 +6854,7 @@
         const title = "Nuevo módulo";
         placePage({
           id, chapter: title, group: title, title,
-          kicker: "Módulo", lead: "Idea principal de este módulo.",
+          kicker: "Módulo", lead: "", showLead: false,
           slideKind: "chapter", sectionLevel: "chapter",
           blocks: [{ type: "text", text: "Contenido del módulo." }],
           quiz: []
@@ -5354,10 +6862,10 @@
         return;
       }
       if (kind === "submodule") {
-        const title = "Nuevo submódulo";
+        const title = nextSubmoduleTitle(chapter);
         placePage({
           id, chapter, group: title, title,
-          kicker: "Submódulo", lead: "Contenido de este submódulo.",
+          kicker: "Submódulo", lead: "", showLead: false, showTitle: true,
           slideKind: "subchapter", sectionLevel: "subchapter",
           blocks: [{ type: "text", text: "Contenido del submódulo." }],
           quiz: []
@@ -5408,7 +6916,6 @@
           id, chapter, group: chapter + " · Cuestionario", title: "Cuestionario",
           kicker: "Evaluación", lead: "Responde y revisa el resultado.",
           slideKind: "quiz",
-          summary: { es: "Antes de responder, escucha este resumen.", en: "" },
           blocks: [],
           quiz: [blankQuestion()]
         }, "after-chapter");
@@ -5420,19 +6927,19 @@
         if (state.page !== prev) return;
         return;
       }
-      const cur = currentPage();
-      placePage({
-        id,
-        chapter,
-        group: cur && cur.group && cur.id !== "t01" && cur.id !== "toc" ? cur.group : "Información",
-        title: kind === "info" ? "Información" : "Nueva slide",
-        kicker: kind === "info" ? "Información" : "Slide",
-        lead: "Explica este punto en pocas líneas.",
-        slideKind: "content",
-        sectionLevel: "content",
-        blocks: [{ type: "text", text: "Nuevo párrafo" }],
-        quiz: []
-      }, "after");
+      if (kind === "slide") {
+        void insertContentSlide({ id, title: "", kicker: "Contenido", showTitle: false });
+        return;
+      }
+      if (kind === "info") {
+        void insertContentSlide({
+          id,
+          title: "Información",
+          kicker: "Información",
+          group: "Información",
+        });
+        return;
+      }
     }
 
     document.getElementById("main").addEventListener("focusin", e => {
@@ -5461,6 +6968,34 @@
     });
 
     document.body.addEventListener("click", e => {
+      if (e.target.closest("[data-toggle-lead]") && canEditSlideFields()) {
+        e.preventDefault();
+        const page = currentPage();
+        page.showLead = !leadDisplayEnabled(page);
+        saveContent();
+        renderPage(true);
+        return;
+      }
+      if (e.target.closest("[data-toggle-title]") && canEditSlideFields()) {
+        e.preventDefault();
+        const page = currentPage();
+        page.showTitle = !titleDisplayEnabled(page, isContinuationPage(page));
+        saveContent();
+        renderPage(true);
+        return;
+      }
+      const listTitleToggle = e.target.closest("[data-toggle-list-title]");
+      if (listTitleToggle && canEditSlideFields()) {
+        e.preventDefault();
+        const bi = Number(listTitleToggle.getAttribute("data-toggle-list-title"));
+        const block = currentPage().blocks?.[bi];
+        if (block?.type === "list") {
+          block.showTitle = !listBlockTitleVisible(block);
+          saveContent();
+          renderPage(true);
+        }
+        return;
+      }
       if (state.compose) {
         const mutates = e.target.closest("[data-preset], [data-add-inline], [data-del-inline], [data-move-block], [data-add-slide], [data-add-continuation], [data-del-slide], [data-add-q], [data-set-correct], [data-add-opt], [data-del-opt], [data-del-q], [data-equip-remove], [data-equip-slide], [data-del-toc-entry], [data-move-toc-page], [data-move-chapter], [data-move-group], [data-move-outline-page], [data-clear-photo], [data-table-add-row], [data-table-add-col], [data-clear-inline-image], [data-inline-image-align]");
         if (mutates) remember();
@@ -5559,6 +7094,7 @@
         }
         const moveToc = e.target.closest("[data-move-toc-page]");
         if (moveToc) {
+          if (!state.compose) return;
           e.preventDefault();
           e.stopPropagation();
           moveOutlinePage(moveToc.getAttribute("data-move-toc-page"), Number(moveToc.dataset.dir));
@@ -5589,6 +7125,7 @@
         }
         const delToc = e.target.closest("[data-del-toc-entry]");
         if (delToc) {
+          if (!state.compose) return;
           e.preventDefault();
           const targetId = delToc.getAttribute("data-del-toc-entry");
           const target = pages().find(p => p.id === targetId);
@@ -5664,7 +7201,7 @@
             callout: { type, text: "Nota para el operador." },
             warn: { type, text: "Advertencia." },
             ok: { type, text: "Condición correcta." },
-            list: { type, title: "Lista", items: ["Elemento 1", "Elemento 2"] },
+            list: { type, title: "", showTitle: false, items: ["Elemento 1", "Elemento 2"] },
             steps: { type, title: "Pasos", items: ["Paso 1", "Paso 2"] },
             table: { type, headers: ["Columna A", "Columna B"], rows: [["", ""], ["", ""]] }
           };
@@ -5715,58 +7252,69 @@
         }
         if (e.target.closest("[data-add-q]")) {
           e.preventDefault();
+          syncQuizComposerFromDom();
           const page = currentPage();
           page.quiz = page.quiz || [];
           page.slideKind = page.slideKind === "summary" ? "summary" : "quiz";
           page.quiz.push(blankQuestion());
           saveContent();
           render();
+          refreshQuizPreviewSection(currentPage());
           return;
         }
         const setCorrect = e.target.closest("[data-set-correct]");
         if (setCorrect) {
           e.preventDefault();
+          syncQuizComposerFromDom();
           const question = (currentPage().quiz || [])[Number(setCorrect.getAttribute("data-set-correct"))];
           if (question) question.a = Number(setCorrect.dataset.choiceI);
           saveContent();
           render();
+          refreshQuizPreviewSection(currentPage());
           return;
         }
         const addOpt = e.target.closest("[data-add-opt]");
         if (addOpt) {
           e.preventDefault();
+          syncQuizComposerFromDom();
           const question = (currentPage().quiz || [])[Number(addOpt.getAttribute("data-add-opt"))];
           if (question) {
             question.options = question.options || [];
             question.optionsEs = question.optionsEs || question.options.slice();
-            question.options.push("New option");
-            question.optionsEs.push("Nueva opción");
+            question.options.push("");
+            question.optionsEs.push("");
+            normalizeQuizQuestion(question);
           }
           saveContent();
           render();
+          refreshQuizPreviewSection(currentPage());
           return;
         }
         const delOpt = e.target.closest("[data-del-opt]");
         if (delOpt) {
           e.preventDefault();
+          syncQuizComposerFromDom();
           const [qi, oi] = delOpt.getAttribute("data-del-opt").split(":").map(Number);
           const question = (currentPage().quiz || [])[qi];
           if (question && (question.options || []).length > 2) {
             question.options.splice(oi, 1);
             question.optionsEs = question.optionsEs || question.options.slice();
             if (question.optionsEs.length > oi) question.optionsEs.splice(oi, 1);
-            if (question.a >= question.options.length) question.a = 0;
-            saveContent();
-            render();
+            normalizeQuizQuestion(question);
           }
+          saveContent();
+          render();
+          refreshQuizPreviewSection(currentPage());
           return;
         }
         const delQ = e.target.closest("[data-del-q]");
         if (delQ) {
           e.preventDefault();
+          syncQuizComposerFromDom();
           currentPage().quiz.splice(Number(delQ.getAttribute("data-del-q")), 1);
           saveContent();
           render();
+          refreshQuizPreviewSection(currentPage());
           return;
         }
       }
@@ -5776,6 +7324,26 @@
         localStorage.setItem("iom-summary-language", state.summaryLanguage);
         stopSpeak();
         renderPage(true);
+        return;
+      }
+      const quizLang = e.target.closest("[data-quiz-preview-lang]");
+      if (quizLang && state.compose) {
+        e.preventDefault();
+        state.quizPreviewLang = quizLang.getAttribute("data-quiz-preview-lang") === "en" ? "en" : "es";
+        localStorage.setItem("iom-quiz-preview-lang", state.quizPreviewLang);
+        refreshQuizPreviewSection(currentPage());
+        return;
+      }
+      const scrollQuizQ = e.target.closest("[data-scroll-quiz-q]");
+      if (scrollQuizQ) {
+        e.preventDefault();
+        const qi = scrollQuizQ.getAttribute("data-scroll-quiz-q");
+        document.querySelectorAll(".quiz-compose-q[data-highlight]").forEach(el => el.removeAttribute("data-highlight"));
+        const card = document.querySelector(`.quiz-compose-q[data-quiz-compose-q="${qi}"]`);
+        if (card) {
+          card.setAttribute("data-highlight", "1");
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
       const readButton = e.target.closest("[data-mark-read]");
@@ -5790,9 +7358,13 @@
       if (manualLink) {
         e.preventDefault();
         const anchor = manualLink.getAttribute("href").slice(1);
-        const target = pages().find(page => page.anchor === anchor);
+        const goId = manualLink.getAttribute("data-go") || anchor;
+        const target = pages().find(page => page.id === goId || page.anchor === anchor);
         if (target) {
+          syncQuizComposerFromDom();
           state.page = target.id;
+          if (isOperatorView()) state.operatorNavOpen = false;
+          stopSpeak();
           render();
           window.scrollTo(0, 0);
         }
@@ -5814,7 +7386,9 @@
       }
       const go = e.target.closest("[data-go]");
       if (go) {
+        syncQuizComposerFromDom();
         state.page = go.getAttribute("data-go");
+        if (isOperatorView()) state.operatorNavOpen = false;
         stopSpeak();
         render();
         window.scrollTo(0, 0);
@@ -5941,6 +7515,7 @@
         saveContent(); render(); return;
       }
       if (e.target.closest("[data-add-q]")) {
+        syncQuizComposerFromDom();
         currentPage().quiz ||= [];
         currentPage().quiz.push({
           q: "New question?",
@@ -5955,6 +7530,7 @@
       }
       const delQ = e.target.closest("[data-del-q]");
       if (delQ) {
+        syncQuizComposerFromDom();
         currentPage().quiz.splice(Number(delQ.getAttribute("data-del-q")), 1);
         saveContent(); render(); return;
       }
@@ -6125,33 +7701,36 @@
     });
 
     function grade(id) {
-      const qs = pageById(id).quiz || [];
+      const page = pageById(id);
+      const entries = (page.quiz || []).map((item, i) => ({ item, i }));
+      const visible = entries.filter(({ item }) => !isDraftQuizQuestion(item));
       const lang = state.summaryLanguage === "es" ? "es" : "en";
       let right = 0;
-      qs.forEach((item, i) => {
+      visible.forEach(({ item, i }) => {
         const box = document.querySelector(`[data-qid="${id}-${i}"]`);
+        if (!box) return;
         const picked = box.querySelector(".opt.picked");
         const choice = picked ? Number(picked.dataset.choice) : -1;
         const fb = box.querySelector("[data-fb]");
+        if (!fb) return;
         box.classList.add("locked");
         box.querySelectorAll(".opt").forEach((btn, j) => {
           if (j === item.a) btn.classList.add("right");
           if (choice === j && j !== item.a) btn.classList.add("wrong");
         });
+        const why = lang === "es" ? (String(item.whyEs || "").trim() || String(item.why || "").trim()) : (String(item.why || "").trim() || String(item.whyEs || "").trim());
         if (choice === item.a) {
           right += 1;
           fb.className = "feedback show good";
-          fb.textContent = lang === "es"
-            ? `Correcto. ${item.whyEs || ""}`
-            : `Correct. ${item.why || ""}`;
+          fb.textContent = lang === "es" ? `Correcto.${why ? ` ${why}` : ""}` : `Correct.${why ? ` ${why}` : ""}`;
         } else {
           fb.className = "feedback show bad";
           fb.textContent = lang === "es"
-            ? `Incorrecto. La opción correcta es ${optionLetter(item.a)}. ${item.whyEs || ""}`
-            : `Incorrect. The correct option is ${optionLetter(item.a)}. ${item.why || ""}`;
+            ? `Incorrecto. La opción correcta es ${optionLetter(item.a)}.${why ? ` ${why}` : ""}`
+            : `Incorrect. The correct option is ${optionLetter(item.a)}.${why ? ` ${why}` : ""}`;
         }
       });
-      const pct = Math.round(right / qs.length * 100);
+      const pct = visible.length ? Math.round(right / visible.length * 100) : 0;
       const pass = pct >= PASS;
       document.querySelector("[data-score]").textContent = lang === "es"
         ? (pass
@@ -6176,7 +7755,10 @@
     let _tm = JSON.parse(localStorage.getItem("iom-draft-settings") || "{}").themeMode;
     applyTheme("light");
     (async function initViewer() {
+      document.body.classList.toggle("viewer-edit", VIEWER_EDIT);
       content = await loadContentAsync();
+      normalizePagesOutline(VIEWER_EDIT);
+      syncTocPage();
       state.installBrand = await loadInstallBrand();
       if (VIEWER_EDIT) {
         state.admin = true;
@@ -6190,6 +7772,7 @@
         state.compose = false;
         state.editing = false;
       }
+      syncOperatorNavUi();
       if (!pages().length) {
         document.getElementById("main").innerHTML = `<section class="card"><h2>No se pudo cargar el manual</h2><p>Verifica Supabase (seed del ejemplo) o la API <code>/api/manuals/…</code>. Fallback: <code>content.js</code> embebido.</p></section>`;
         document.getElementById("progressText").textContent = "0 / 0 sections";

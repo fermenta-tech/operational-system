@@ -481,11 +481,33 @@ export function ManualEditor({ manualId, initial }: Props) {
                 Eliminar slide de revisión
               </button>
             </div>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={
+                  selectedPage.showTitle !== false &&
+                  (selectedPage.showTitle === true ||
+                    Boolean(selectedPage.title?.trim()))
+                }
+                onChange={(e) =>
+                  updatePage({ showTitle: e.target.checked })
+                }
+              />
+              Mostrar título en la slide
+            </label>
             <label>
               Título
               <input
                 value={selectedPage.title}
-                onChange={(e) => updatePage({ title: e.target.value })}
+                onChange={(e) => {
+                  const title = e.target.value;
+                  updatePage({
+                    title,
+                    showTitle: title.trim()
+                      ? true
+                      : selectedPage.showTitle,
+                  });
+                }}
               />
             </label>
             <label>
@@ -495,12 +517,32 @@ export function ManualEditor({ manualId, initial }: Props) {
                 onChange={(e) => updatePage({ kicker: e.target.value })}
               />
             </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={
+                  selectedPage.showLead !== false &&
+                  (selectedPage.showLead === true ||
+                    Boolean((selectedPage.lead ?? "").trim()))
+                }
+                onChange={(e) =>
+                  updatePage({ showLead: e.target.checked })
+                }
+              />
+              Mostrar idea principal en la slide
+            </label>
             <label>
               Lead
               <textarea
                 rows={2}
                 value={selectedPage.lead ?? ""}
-                onChange={(e) => updatePage({ lead: e.target.value })}
+                onChange={(e) => {
+                  const lead = e.target.value;
+                  updatePage({
+                    lead,
+                    showLead: lead.trim() ? true : selectedPage.showLead,
+                  });
+                }}
               />
             </label>
             <label>
@@ -618,11 +660,33 @@ export function ManualEditor({ manualId, initial }: Props) {
                   <option value="content">Contenido normal</option>
                 </select>
               </label>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={
+                    selectedPage.showTitle !== false &&
+                    (selectedPage.showTitle === true ||
+                      Boolean(selectedPage.title?.trim()))
+                  }
+                  onChange={(e) =>
+                    updatePage({ showTitle: e.target.checked })
+                  }
+                />
+                Mostrar título en la slide
+              </label>
               <label>
                 Título (H1/H2 del visor)
                 <input
                   value={selectedPage.title}
-                  onChange={(e) => updatePage({ title: e.target.value })}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    updatePage({
+                      title,
+                      showTitle: title.trim()
+                        ? true
+                        : selectedPage.showTitle,
+                    });
+                  }}
                 />
               </label>
               <label>
@@ -632,12 +696,32 @@ export function ManualEditor({ manualId, initial }: Props) {
                   onChange={(e) => updatePage({ kicker: e.target.value })}
                 />
               </label>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={
+                    selectedPage.showLead !== false &&
+                    (selectedPage.showLead === true ||
+                      Boolean((selectedPage.lead ?? "").trim()))
+                  }
+                  onChange={(e) =>
+                    updatePage({ showLead: e.target.checked })
+                  }
+                />
+                Mostrar idea principal en la slide
+              </label>
               <label>
                 Lead / entradilla
                 <textarea
                   rows={2}
                   value={selectedPage.lead ?? ""}
-                  onChange={(e) => updatePage({ lead: e.target.value })}
+                  onChange={(e) => {
+                    const lead = e.target.value;
+                    updatePage({
+                      lead,
+                      showLead: lead.trim() ? true : selectedPage.showLead,
+                    });
+                  }}
                 />
               </label>
               <label>

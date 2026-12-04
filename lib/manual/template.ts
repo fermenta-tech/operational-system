@@ -24,16 +24,24 @@ function esc(value: string): string {
 }
 
 function inferSectionLevel(page: ManualPage): ManualSectionLevel {
+  if (page.continuationOf) return "content";
   if (page.sectionLevel) return page.sectionLevel;
-  if (page.kicker?.startsWith("Subchapter")) return "subchapter";
+  if (page.slideKind === "subchapter") return "subchapter";
+  if (page.slideKind === "content" || page.slideKind === "continuation") return "content";
+  if (page.slideKind === "chapter") return "chapter";
+  if (page.kicker?.startsWith("Subchapter") || page.kicker?.startsWith("Submódulo"))
+    return "subchapter";
   if (page.kicker === "Content" || page.kicker === "Contenido") return "content";
+  const chapter = String(page.chapter || "").trim();
+  const group = String(page.group || "").trim();
+  if (group && chapter && group !== chapter) return "content";
   return "chapter";
 }
 
 function tocLabel(level: ManualSectionLevel): string {
-  if (level === "subchapter") return "Subchapter";
-  if (level === "content") return "Content";
-  return "Chapter";
+  if (level === "subchapter") return "Submódulo";
+  if (level === "content") return "Contenido";
+  return "Módulo";
 }
 
 function isStructuralPage(page: ManualPage): boolean {
@@ -47,14 +55,14 @@ function buildTocHtml(pages: ManualPage[]): string {
   const links = chapters
     .map((p) => {
       const level = inferSectionLevel(p);
-      if (level === "content") return "";
+      if (level !== "chapter") return "";
       const label = tocLabel(level);
       const href = p.anchor ? `#${p.anchor}` : `#${p.id}`;
       return `
         <a class="toc-card" href="${href}" data-go="${p.id}">
           <span>${label}</span>
           <strong>${esc(p.title)}</strong>
-          <i>Open →</i>
+          <i>Abrir →</i>
         </a>`;
     })
     .join("");
@@ -127,8 +135,9 @@ export function createEmptyManual(input: {
   const pages: ManualPage[] = [
     {
       id: COVER_PAGE_ID,
-      chapter: "Start",
-      group: "Start",
+      slideKind: "cover",
+      chapter: "Inicio",
+      group: "Carátula",
       title: input.title,
       kicker: input.subtitle || "New manual",
       lead: "Interactive manual draft.",
@@ -136,9 +145,10 @@ export function createEmptyManual(input: {
     },
     {
       id: TOC_PAGE_ID,
-      chapter: "Manual",
-      group: "TABLE OF CONTENTS",
-      title: "TABLE OF CONTENTS",
+      slideKind: "toc",
+      chapter: "Inicio",
+      group: "Índice",
+      title: "Índice",
       kicker: "Index",
       lead: "Add sections from the editor to populate this index.",
       blocks: [{ type: "manual-html", html: buildTocHtml([]) }],
@@ -238,7 +248,7 @@ export function refreshTocPage(content: ManualContent): ManualContent {
 
 export function syncCoverPage(content: ManualContent): ManualContent {
   const coverIndex = content.pages.findIndex(
-    (p) => p.id === COVER_PAGE_ID || p.id === "cover",
+    (p) => p.id === COVER_PAGE_ID || p.id === "cover" || p.slideKind === "cover",
   );
   if (coverIndex < 0) return content;
   const title = content.meta?.title ?? content.pages[coverIndex].title;
