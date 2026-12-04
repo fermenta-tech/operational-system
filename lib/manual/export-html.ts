@@ -443,31 +443,80 @@ function renderSummary(page: ManualPage, slideId: string, assets: Assets): strin
   }<div class="coach-body"><span class="tag">Resumen</span><h3>Resumen del capítulo</h3>${readable}${audioBar}</div></section>`;
 }
 
-function renderQuiz(page: ManualPage): string {
-  const questions = page.quiz || [];
-  if (!questions.length) return "";
-  const items = questions.map((item, index) => renderQuestion(item, index)).join("");
-  return `<section class="quiz" aria-label="Cuestionario"><h3>Cuestionario · ${questions.length} ${
-    questions.length === 1 ? "pregunta" : "preguntas"
-  }</h3><p class="hint">Solo lectura. La respuesta marcada es la correcta.</p>${items}</section>`;
+const QUIZ_PASS_PERCENT = 70;
+
+function isPlaceholderQuizText(text: string): boolean {
+  return /^(new question\?|¿nueva pregunta\?)$/i.test(text.trim());
 }
 
-function renderQuestion(item: ManualQuizQuestion, index: number): string {
-  const ask = textWithAlt(item.q, item.qEs);
-  const options = item.options || [];
-  const optionsEs = item.optionsEs || [];
-  const correct = Number.isInteger(item.a) ? item.a : -1;
-  const choices = options
-    .map((option, optionIndex) => {
-      const mark = optionIndex === correct ? " correcta" : "";
-      const badge = optionIndex === correct ? `<em>Correcta</em>` : "";
-      return `<li class="opt${mark}"><span class="letter">${esc(String.fromCharCode(65 + optionIndex))}</span><span>${textWithAlt(option, optionsEs[optionIndex])}</span>${badge}</li>`;
+function isDraftQuizQuestion(item: ManualQuizQuestion): boolean {
+  const en = String(item.q || "").trim();
+  const es = String(item.qEs || "").trim();
+  if (!en && !es) return true;
+  if (isPlaceholderQuizText(en) && (!es || isPlaceholderQuizText(es))) return true;
+  if (isPlaceholderQuizText(es) && !en) return true;
+  return false;
+}
+
+function quizQuestionText(item: ManualQuizQuestion, lang: "en" | "es"): string {
+  const en = String(item.q || "").trim();
+  const es = String(item.qEs || "").trim();
+  if (lang === "es") return es || en;
+  return en || es;
+}
+
+function quizOptionText(item: ManualQuizQuestion, index: number, lang: "en" | "es"): string {
+  const en = String((item.options || [])[index] ?? "").trim();
+  const es = String((item.optionsEs || [])[index] ?? "").trim();
+  if (lang === "es") return es || en;
+  return en || es;
+}
+
+function optionLetter(index: number): string {
+  return String.fromCharCode(65 + index);
+}
+
+function renderQuiz(page: ManualPage): string {
+  const all = page.quiz || [];
+  const visible = all.filter((item) => !isDraftQuizQuestion(item));
+  if (!visible.length) return "";
+  let displayNum = 0;
+  const items = all
+    .map((item, index) => {
+      if (isDraftQuizQuestion(item)) return "";
+      displayNum += 1;
+      const askEn = quizQuestionText(item, "en") || "Untitled question";
+      const askEs = quizQuestionText(item, "es") || "Pregunta sin texto";
+      const options = item.options || [];
+      const optButtons = options
+        .map((_, optionIndex) => {
+          const labelEn = quizOptionText(item, optionIndex, "en") || `Option ${optionLetter(optionIndex)}`;
+          const labelEs = quizOptionText(item, optionIndex, "es") || `Opción ${optionLetter(optionIndex)}`;
+          return `<button class="opt" type="button" data-choice="${optionIndex}" data-label-en="${esc(labelEn)}" data-label-es="${esc(labelEs)}"><span class="opt-letter">${optionLetter(optionIndex)}.</span> <span class="opt-label">${esc(labelEn)}</span></button>`;
+        })
+        .join("");
+      return `<div class="q" data-qid="${esc(page.id)}-${index}" data-ask-en="${esc(askEn)}" data-ask-es="${esc(askEs)}">
+        <p class="q-ask"><strong>${displayNum}.</strong> <span class="q-text">${esc(askEn)}</span></p>
+        ${optButtons}
+        <div class="feedback" data-fb></div>
+      </div>`;
     })
     .join("");
-  const why = textWithAlt(item.why, item.whyEs);
-  return `<article class="q"><p><strong>${index + 1}.</strong> ${ask}</p><ol class="opts">${choices}</ol>${
-    why ? `<p class="why">${why}</p>` : ""
-  }</article>`;
+  const count = visible.length;
+  return `<section class="quiz card" data-quiz-live data-quiz-page-id="${esc(page.id)}" aria-label="Cuestionario">
+    <div class="quiz-lang" role="group" aria-label="Idioma del cuestionario">
+      <button type="button" class="on" data-quiz-lang="en">English</button>
+      <button type="button" data-quiz-lang="es">Español</button>
+    </div>
+    <h3>Evaluación · ${count} ${count === 1 ? "pregunta" : "preguntas"} · ${QUIZ_PASS_PERCENT}%</h3>
+    <p class="quiz-intro" data-quiz-intro-en="Select one answer per question, then check your answers." data-quiz-intro-es="Selecciona una respuesta por pregunta y pulsa Revisar respuestas.">Select one answer per question, then check your answers.</p>
+    ${items}
+    <div class="actions">
+      <button type="button" class="btn-quiz primary" data-submit="${esc(page.id)}" data-label-en="Check answers" data-label-es="Revisar respuestas">Check answers</button>
+      <button type="button" class="btn-quiz ghost" data-retry="${esc(page.id)}" data-label-en="Try again" data-label-es="Reintentar">Try again</button>
+    </div>
+    <div class="score" data-score></div>
+  </section>`;
 }
 
 async function renderSlide(page: ManualPage, index: number, total: number, assets: Assets): Promise<string> {
@@ -555,7 +604,8 @@ const EXPORT_DECK_SCRIPT = `
       return;
     }
     var tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable) return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON" || e.target.isContentEditable) return;
+    if (e.target.closest && e.target.closest(".quiz, .coach-interactive")) return;
     if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
       e.preventDefault();
       show(idx + 1);
@@ -576,6 +626,146 @@ const EXPORT_DECK_SCRIPT = `
     if (fromHash >= 0) idx = fromHash;
   }
   show(idx);
+})();
+`;
+
+const EXPORT_QUIZ_SCRIPT = `
+(function () {
+  var PASS = ${QUIZ_PASS_PERCENT};
+  var jsonEl = document.getElementById("manual-json");
+  var content = null;
+  try { content = jsonEl ? JSON.parse(jsonEl.textContent || "") : null; } catch (e) { content = null; }
+  var pagesById = {};
+  if (content && content.pages) {
+    for (var i = 0; i < content.pages.length; i++) {
+      var p = content.pages[i];
+      if (p && p.id) pagesById[p.id] = p;
+    }
+  }
+  var quizLang = "en";
+  try {
+    quizLang = sessionStorage.getItem("export-quiz-lang") === "es" ? "es" : "en";
+  } catch (e) {}
+  function letter(i) { return String.fromCharCode(65 + i); }
+  function whyText(item, lang) {
+    if (!item) return "";
+  var en = String(item.why || "").trim();
+    var es = String(item.whyEs || "").trim();
+    if (lang === "es") return es || en;
+    return en || es;
+  }
+  function applyQuizLang(lang) {
+    quizLang = lang === "es" ? "es" : "en";
+    try { sessionStorage.setItem("export-quiz-lang", quizLang); } catch (e) {}
+    document.querySelectorAll(".quiz-lang button").forEach(function (btn) {
+      btn.classList.toggle("on", btn.getAttribute("data-quiz-lang") === quizLang);
+    });
+    document.querySelectorAll(".q").forEach(function (box) {
+      var ask = quizLang === "es" ? box.getAttribute("data-ask-es") : box.getAttribute("data-ask-en");
+      var textEl = box.querySelector(".q-text");
+      if (textEl && ask) textEl.textContent = ask;
+      box.querySelectorAll(".opt").forEach(function (btn) {
+        var label = quizLang === "es" ? btn.getAttribute("data-label-es") : btn.getAttribute("data-label-en");
+        var span = btn.querySelector(".opt-label");
+        if (span && label) span.textContent = label;
+      });
+    });
+    document.querySelectorAll(".quiz-intro").forEach(function (el) {
+      var msg = quizLang === "es" ? el.getAttribute("data-quiz-intro-es") : el.getAttribute("data-quiz-intro-en");
+      if (msg) el.textContent = msg;
+    });
+    document.querySelectorAll("[data-submit][data-label-en]").forEach(function (btn) {
+      btn.textContent = quizLang === "es" ? btn.getAttribute("data-label-es") : btn.getAttribute("data-label-en");
+    });
+    document.querySelectorAll("[data-retry][data-label-en]").forEach(function (btn) {
+      btn.textContent = quizLang === "es" ? btn.getAttribute("data-label-es") : btn.getAttribute("data-label-en");
+    });
+  }
+  function resetQuiz(pageId) {
+    var section = document.querySelector('[data-quiz-page-id="' + pageId + '"]');
+    if (!section) return;
+    section.querySelectorAll(".q").forEach(function (box) {
+      box.classList.remove("locked");
+      box.querySelectorAll(".opt").forEach(function (btn) {
+        btn.classList.remove("picked", "right", "wrong");
+      });
+      var fb = box.querySelector("[data-fb]");
+      if (fb) { fb.className = "feedback"; fb.textContent = ""; }
+    });
+    var score = section.querySelector("[data-score]");
+    if (score) score.textContent = "";
+  }
+  function grade(pageId) {
+    var page = pagesById[pageId];
+    if (!page || !page.quiz) return;
+    var section = document.querySelector('[data-quiz-page-id="' + pageId + '"]');
+    if (!section) return;
+    var right = 0;
+    var total = 0;
+    page.quiz.forEach(function (item, i) {
+      var box = section.querySelector('[data-qid="' + pageId + "-" + i + '"]');
+      if (!box) return;
+      total += 1;
+      var picked = box.querySelector(".opt.picked");
+      var choice = picked ? Number(picked.getAttribute("data-choice")) : -1;
+      var fb = box.querySelector("[data-fb]");
+      box.classList.add("locked");
+      box.querySelectorAll(".opt").forEach(function (btn, j) {
+        if (j === item.a) btn.classList.add("right");
+        if (choice === j && j !== item.a) btn.classList.add("wrong");
+      });
+      var why = whyText(item, quizLang);
+      if (choice === item.a) {
+        right += 1;
+        if (fb) {
+          fb.className = "feedback show good";
+          fb.textContent = quizLang === "es"
+            ? "Correcto." + (why ? " " + why : "")
+            : "Correct." + (why ? " " + why : "");
+        }
+      } else if (fb) {
+        fb.className = "feedback show bad";
+        fb.textContent = quizLang === "es"
+          ? "Incorrecto. La opción correcta es " + letter(item.a) + "." + (why ? " " + why : "")
+          : "Incorrect. The correct option is " + letter(item.a) + "." + (why ? " " + why : "");
+      }
+    });
+    var pct = total ? Math.round(right / total * 100) : 0;
+    var pass = pct >= PASS;
+    var score = section.querySelector("[data-score]");
+    if (score) {
+      score.textContent = quizLang === "es"
+        ? (pass ? "Resultado " + pct + "%. Capítulo completado." : "Resultado " + pct + "%. Revisa el resumen e inténtalo de nuevo.")
+        : (pass ? "Score " + pct + "%. Chapter complete." : "Score " + pct + "%. Review the summary and try again.");
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var langBtn = e.target.closest("[data-quiz-lang]");
+    if (langBtn) {
+      e.preventDefault();
+      applyQuizLang(langBtn.getAttribute("data-quiz-lang"));
+      return;
+    }
+    var opt = e.target.closest(".quiz .opt");
+    if (opt && !opt.closest(".q").classList.contains("locked")) {
+      e.preventDefault();
+      opt.parentElement.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("picked"); });
+      opt.classList.add("picked");
+      return;
+    }
+    var sub = e.target.closest("[data-submit]");
+    if (sub) {
+      e.preventDefault();
+      grade(sub.getAttribute("data-submit"));
+      return;
+    }
+    var retry = e.target.closest("[data-retry]");
+    if (retry) {
+      e.preventDefault();
+      resetQuiz(retry.getAttribute("data-retry"));
+    }
+  });
+  applyQuizLang(quizLang);
 })();
 `;
 
@@ -882,6 +1072,17 @@ a { color: #2b6cb0; }
 .layout-recap .lead { color: rgba(232, 238, 247, 0.85); }
 .slide-board p,
 .slide-board li { font-size: clamp(0.88rem, 1.5vw, 1rem); }
+.slide-board.layout-recap .quiz.card,
+.slide-board.layout-recap .quiz.card p,
+.slide-board.layout-recap .quiz.card h3,
+.slide-board.layout-recap .quiz.card button.opt {
+  color: var(--ink);
+}
+.slide-board.layout-recap .coach,
+.slide-board.layout-recap .coach .coach-body,
+.slide-board.layout-recap .coach .coach-script {
+  color: var(--ink);
+}
 .deck-chrome {
   max-width: 1280px;
   width: 100%;
@@ -1182,22 +1383,87 @@ th { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .lang { letter-spacing: 0.08em; text-transform: uppercase; }
 .alt { display: block; margin-top: 4px; color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.92rem; }
-.q { padding: 12px 0; border-top: 1px solid #edf1f5; }
-.opts { list-style: none; margin: 8px 0 0; padding: 0; }
-.opt {
+.quiz.card { margin-top: 12px; }
+.quiz-lang {
   display: flex;
   gap: 8px;
-  align-items: center;
+  margin: 0 0 12px;
+}
+.quiz-lang button {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.quiz-lang button.on {
+  border-color: #f0c9b0;
+  background: #fff4ec;
+  color: #9a431e;
+}
+.quiz-intro { margin: 0 0 12px; color: #3a4456; font-size: 0.92rem; }
+.q {
+  margin: 0 0 14px;
+  padding: 12px 0 0;
+  border-top: 1px solid #edf1f5;
+}
+.q:first-of-type { border-top: 0; padding-top: 0; }
+.q-ask { margin: 0 0 10px; color: var(--ink); font-size: 1rem; line-height: 1.45; }
+.q-ask strong { color: var(--navy); }
+.quiz .opt {
+  display: block;
+  width: 100%;
+  text-align: left;
   margin: 6px 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
   background: #f8fafc;
+  color: var(--ink);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-family: inherit;
+  line-height: 1.35;
 }
-.opt.correcta { border-color: #a6d8c1; background: var(--ok-bg); }
-.letter { font-weight: 800; color: var(--navy); }
-.opt em { margin-left: auto; font-style: normal; font-size: 0.75rem; font-weight: 800; color: var(--ok); }
-.why { margin: 8px 0 0; color: #3a4456; }
+.quiz .opt:hover { border-color: #94a3b8; background: #fff; }
+.quiz .opt.picked { border-color: var(--navy); background: #e8eef7; }
+.quiz .opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.quiz .opt.wrong { border-color: var(--bad); background: #fdecec; }
+.quiz .opt-letter { font-weight: 800; color: var(--navy); }
+.q.locked .opt { cursor: default; }
+.feedback {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  display: none;
+  color: var(--ink);
+}
+.feedback.show { display: block; }
+.feedback.good { background: var(--ok-bg); color: #145c38; }
+.feedback.bad { background: #fdecec; color: var(--bad); }
+.quiz .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.btn-quiz {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-quiz.primary { background: var(--navy); color: #fff; }
+.btn-quiz.ghost { border-color: var(--line); background: #fff; color: var(--ink); }
+.quiz .score { font-weight: 700; margin-top: 10px; color: var(--navy); }
 .manual-document { min-width: 0; }
 .cover-hero {
   display: flex;
@@ -1350,6 +1616,7 @@ export async function buildManualExportHtml(content: ManualContent, fallbackTitl
   </aside>
   <script type="application/json" id="manual-json">${embedJson(content)}</script>
   <script>${EXPORT_DECK_SCRIPT}</script>
+  <script>${EXPORT_QUIZ_SCRIPT}</script>
   <script>${EXPORT_SUMMARY_SCRIPT}</script>
 </body>
 </html>`;
