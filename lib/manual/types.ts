@@ -23,6 +23,8 @@ export type ManualSlideKind =
   | "subchapter"
   | "content"
   | "continuation"
+  | "summary"
+  | "quiz"
   | "review";
 
 export type ManualBlock =

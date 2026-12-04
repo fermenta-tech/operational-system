@@ -7,8 +7,10 @@ export function inferSlideKind(page: ManualPage): ManualSlideKind {
   if (page.id === MANUAL_TOC_ID) return "toc";
   if (page.id.startsWith("review-")) return "review";
   if (page.sectionLevel === "subchapter") return "subchapter";
-  if (page.slideKind === "continuation" || page.continuationOf) return "continuation";
+  if (page.continuationOf) return "continuation";
   if (page.sectionLevel === "content") return "content";
+  if ((page.quiz?.length ?? 0) > 0) return "quiz";
+  if (page.summary?.en?.trim() || page.summary?.es?.trim()) return "summary";
   return "chapter";
 }
 
@@ -28,6 +30,8 @@ export function slideKindLabel(kind: ManualSlideKind): string {
     subchapter: "Subcapítulo",
     content: "Contenido",
     continuation: "Continuación",
+    summary: "Resumen",
+    quiz: "Cuestionario",
     review: "Resumen y evaluación",
   };
   return labels[kind];
