@@ -2781,6 +2781,52 @@
       padding: 4px 10px;
     }
 
+    .compose-table-tools .compose-table-kbd {
+      font-size: 11px;
+      color: var(--muted);
+      align-self: center;
+      margin-left: 4px;
+    }
+
+    .compose-table-wrap th.table-gutter,
+    .compose-table-wrap td.table-gutter {
+      width: 36px;
+      min-width: 36px;
+      max-width: 36px;
+      padding: 4px;
+      vertical-align: middle;
+      text-align: center;
+      background: var(--bg-main, #f4f7fb);
+      border-right: 1px solid var(--card-border, #e2e8f0);
+    }
+
+    .compose-table-wrap th.table-head-cell {
+      position: relative;
+      padding-right: 28px;
+    }
+
+    .table-row-del,
+    .table-col-del {
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 6px !important;
+      min-width: 28px;
+      opacity: 0.55;
+    }
+
+    .table-row-del:hover,
+    .table-col-del:hover {
+      opacity: 1;
+      color: var(--bad, #9b2c2c);
+    }
+
+    .table-col-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      padding: 0 4px !important;
+    }
+
     .compose-img-align {
       display: flex;
       flex-wrap: wrap;
@@ -3953,6 +3999,12 @@
       };
     }
 
+    function tableFocusCtx(bi) {
+      const f = state._tableFocus;
+      if (!f || f.bi !== bi) return { row: -1, col: 0, part: "cell" };
+      return f;
+    }
+
     function focusPendingListItem() {
       if (!state._focusListItem) return;
       const { bi, i } = state._focusListItem;
@@ -3964,6 +4016,28 @@
         const range = document.createRange();
         range.selectNodeContents(el);
         range.collapse(false);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      });
+    }
+
+    function focusPendingTableCell() {
+      if (!state._focusTableCell) return;
+      const { bi, row, col, part } = state._focusTableCell;
+      delete state._focusTableCell;
+      requestAnimationFrame(() => {
+        const el =
+          part === "h"
+            ? document.querySelector(`[data-inline-table="${bi}"][data-t-part="h"][data-col="${col}"]`)
+            : document.querySelector(
+                `[data-inline-table="${bi}"][data-t-part="cell"][data-row="${row}"][data-col="${col}"]`,
+              );
+        if (!el) return;
+        el.focus();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(true);
         const sel = window.getSelection();
         sel?.removeAllRanges();
         sel?.addRange(range);
@@ -4583,19 +4657,33 @@
         if (state.compose) {
           const headers = block.headers || ["A", "B"];
           const rows = block.rows || [["", ""]];
-          const head = headers.map((h, ci) =>
-            `<th contenteditable="true" data-inline-table="${bi}" data-t-part="h" data-col="${ci}">${esc(h)}</th>`
-          ).join("");
-          const body = rows.map((row, ri) =>
-            `<tr>${(row || []).map((c, ci) =>
-              `<td contenteditable="true" data-inline-table="${bi}" data-t-part="cell" data-row="${ri}" data-col="${ci}">${esc(c)}</td>`
-            ).join("")}</tr>`
-          ).join("");
+          const head =
+            `<th class="table-gutter" contenteditable="false" aria-hidden="true"></th>` +
+            headers
+              .map(
+                (h, ci) =>
+                  `<th class="table-head-cell" contenteditable="true" data-inline-table="${bi}" data-t-part="h" data-col="${ci}">${esc(h)}<button type="button" class="table-col-del btn ghost" data-table-del-col="${bi}" data-col="${ci}" title="Eliminar columna">×</button></th>`,
+              )
+              .join("");
+          const body = rows
+            .map(
+              (row, ri) =>
+                `<tr><td class="table-gutter" contenteditable="false"><button type="button" class="table-row-del btn ghost" data-table-del-row="${bi}" data-row="${ri}" title="Eliminar fila">×</button></td>${(row || [])
+                  .map(
+                    (c, ci) =>
+                      `<td contenteditable="true" data-inline-table="${bi}" data-t-part="cell" data-row="${ri}" data-col="${ci}">${esc(c)}</td>`,
+                  )
+                  .join("")}</tr>`,
+            )
+            .join("");
           return `<div class="card compose-table-wrap" contenteditable="false">
             <div class="compose-table-tools">
               <button type="button" class="btn ghost" data-table-add-row="${bi}">+ Fila</button>
+              <button type="button" class="btn ghost" data-table-del-row-focus="${bi}">− Fila</button>
               <button type="button" class="btn ghost" data-table-add-col="${bi}">+ Columna</button>
-              <span class="compose-paste-hint" style="margin:0;align-self:center">Pega con Ctrl+V desde Excel, Word, Google o web (varias tablas → varios bloques).</span>
+              <button type="button" class="btn ghost" data-table-del-col-focus="${bi}">− Columna</button>
+              <span class="compose-table-kbd">Shift+Supr fila · Alt+Supr columna · Ctrl+Enter fila nueva</span>
+              <span class="compose-paste-hint" style="margin:0;align-self:center;flex-basis:100%">Pega con Ctrl+V desde Excel, Word o Google (varias tablas → varios bloques).</span>
             </div>
             <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
           </div>`;
@@ -5137,6 +5225,7 @@
         </article>`;
       decorateCoverCards();
       focusPendingListItem();
+      focusPendingTableCell();
     }
 
     function pageKindLabel(page) {
@@ -6256,37 +6345,58 @@
       }
     });
 
-    document.getElementById("main").addEventListener("paste", e => {
-      if (!canEditSlideFields()) return;
-      if (e.target.matches("input, textarea, select")) return;
-      if (e.target.closest("[data-inline-q], [data-inline-opt], [data-inline-why]")) return;
+    document.getElementById("main").addEventListener(
+      "paste",
+      e => {
+        if (!canEditSlideFields()) return;
+        if (e.target.matches("input, textarea, select")) return;
+        if (e.target.closest("[data-inline-q], [data-inline-opt], [data-inline-why]")) return;
 
-      const imageItem = [...(e.clipboardData?.items || [])].find(it => it.type.startsWith("image/"));
-      const htmlImageSrc = !imageItem ? firstImageSrcFromClipboardHtml(e.clipboardData) : "";
-      if (imageItem || htmlImageSrc) {
+        const quickFile = firstImageFileFromClipboardData(e.clipboardData);
+        const quickHtml = quickFile ? "" : firstImageSrcFromClipboardHtml(e.clipboardData);
+        const quickRtf = !quickFile && !quickHtml ? extractImageFileFromRtf(e.clipboardData?.getData("text/rtf") || "") : null;
+        const imagePayload = !!(quickFile || quickHtml || quickRtf || clipboardHasImagePayload(e.clipboardData));
+
+        if (imagePayload) {
+          e.preventDefault();
+          const ctx = pasteImageContextFromTarget(e.target);
+          void (async () => {
+            const source =
+              quickFile ||
+              quickHtml ||
+              quickRtf ||
+              (await resolvePastedImageFromClipboard(e.clipboardData));
+            if (!source) {
+              if (clipboardImagePasteFromWord(e.clipboardData)) {
+                alert(
+                  "No se pudo leer la imagen desde Word. Prueba: en Word, clic derecho en la imagen → Copiar, o «Guardar como imagen» y súbela al bloque de fotos.",
+                );
+              }
+              return;
+            }
+            await insertPastedImageBlock(source, ctx);
+          })();
+          return;
+        }
+
+        if (!state.compose) return;
+
+        const inTableCell = e.target.matches("[data-inline-table]");
+        if (e.target.isContentEditable && !inTableCell) return;
+
+        const tables = extractTablesFromClipboard(e.clipboardData);
+        if (!tables.length) return;
+
         e.preventDefault();
-        const ctx = pasteImageContextFromTarget(e.target);
-        const source = imageItem ? imageItem.getAsFile() : htmlImageSrc;
-        void insertPastedImageBlock(source, ctx);
-        return;
-      }
-
-      if (!state.compose) return;
-
-      const inTableCell = e.target.matches("[data-inline-table]");
-      if (e.target.isContentEditable && !inTableCell) return;
-
-      const tables = extractTablesFromClipboard(e.clipboardData);
-      if (!tables.length) return;
-
-      e.preventDefault();
-      if (inTableCell) {
-        const bi = Number(e.target.dataset.inlineTable);
-        replaceOrMergeTableBlock(bi, tables);
-      } else {
-        insertPastedTableBlocks(tables);
-      }
-    });
+        if (inTableCell) {
+          const bi = Number(e.target.dataset.inlineTable);
+          replaceOrMergeTableBlock(bi, tables);
+        } else {
+          insertPastedTableBlocks(tables);
+        }
+      },
+      true,
+    );
 
     document.getElementById("main").addEventListener("change", e => {
       if (!state.admin) return;
@@ -6301,7 +6411,51 @@
       }
     });
 
+    document.getElementById("main").addEventListener("focusin", e => {
+      if (!e.target.matches("[data-inline-table]")) return;
+      state._tableFocus = {
+        bi: Number(e.target.dataset.inlineTable),
+        row: e.target.dataset.tPart === "cell" ? Number(e.target.dataset.row) : -1,
+        col: Number(e.target.dataset.col),
+        part: e.target.dataset.tPart || "cell",
+      };
+    });
+
     document.getElementById("main").addEventListener("keydown", e => {
+      if (canEditSlideFields() && e.target.matches("[data-inline-table]")) {
+        const bi = Number(e.target.dataset.inlineTable);
+        if (e.key === "Delete" && e.shiftKey) {
+          e.preventDefault();
+          if (e.target.dataset.tPart === "cell") tableDeleteRow(bi, Number(e.target.dataset.row));
+          return;
+        }
+        if (e.key === "Delete" && e.altKey) {
+          e.preventDefault();
+          tableDeleteCol(bi, Number(e.target.dataset.col));
+          return;
+        }
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          if (e.target.dataset.tPart === "cell") {
+            tableInsertRow(bi, Number(e.target.dataset.row) + 1);
+          } else {
+            tableAddRow(bi);
+          }
+          return;
+        }
+        if (e.key === "Backspace" && e.target.dataset.tPart === "cell") {
+          const block = currentPage().blocks?.[bi];
+          const ri = Number(e.target.dataset.row);
+          const text = e.target.innerText.trim();
+          const rowEl = e.target.closest("tr");
+          if (!text && rowEl && tableRowDomIsEmpty(rowEl) && block && (block.rows || []).length > 1) {
+            e.preventDefault();
+            syncTableCellFromTarget(e.target);
+            tableDeleteRow(bi, ri);
+            return;
+          }
+        }
+      }
       if (!state.compose && !state.admin) return;
       if (!e.target.matches("[data-inline-items]")) return;
       const blockIndex = Number(e.target.dataset.inlineItems);
@@ -6379,14 +6533,108 @@
     }
 
     function firstImageSrcFromClipboardHtml(clipboardData) {
-      const html = clipboardData?.getData("text/html") || "";
+      return extractImageDataFromHtml(clipboardData?.getData("text/html") || "");
+    }
+
+    function extractImageDataFromHtml(html) {
       if (!html.trim()) return "";
+      const dataUriMatch = html.match(/\b(data:image\/[a-zA-Z0-9+.-]+;base64,[a-zA-Z0-9+/=\s]+)/i);
+      if (dataUriMatch) return dataUriMatch[1].replace(/\s+/g, "");
       try {
         const doc = new DOMParser().parseFromString(html, "text/html");
-        return (doc.querySelector("img")?.getAttribute("src") || "").trim();
+        for (const img of doc.querySelectorAll("img")) {
+          const src = (img.getAttribute("src") || "").trim();
+          if (src.startsWith("data:image/")) return src;
+          if (/^https?:\/\//i.test(src)) return src;
+        }
+        for (const el of doc.getElementsByTagName("*")) {
+          const tag = (el.localName || el.tagName || "").toLowerCase();
+          if (!tag.includes("imagedata")) continue;
+          const src = (el.getAttribute("src") || "").trim();
+          if (src.startsWith("data:image/")) return src;
+        }
       } catch {
-        return "";
+        // ignore parse errors
       }
+      return "";
+    }
+
+    function firstImageFileFromClipboardData(clipboardData) {
+      if (!clipboardData) return null;
+      for (const item of [...(clipboardData.items || [])]) {
+        if (item.kind !== "file") continue;
+        if (!item.type.startsWith("image/")) continue;
+        const file = item.getAsFile();
+        if (file) return file;
+      }
+      for (const file of [...(clipboardData.files || [])]) {
+        if (!file) continue;
+        if (file.type.startsWith("image/")) return file;
+      }
+      return null;
+    }
+
+    function extractImageFileFromRtf(rtf) {
+      const raw = String(rtf || "");
+      if (!raw.trim()) return null;
+      const match = raw.match(/\\(pngblip|jpegblip|jpeblip)\b[\s\S]*?([0-9a-fA-F][0-9a-fA-F\s\r\n]{80,})/i);
+      if (!match) return null;
+      const hex = match[2].replace(/[^0-9a-fA-F]/gi, "");
+      if (hex.length < 80 || hex.length % 2 !== 0) return null;
+      const bytes = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      const mime = /jpe?gblip/i.test(match[1]) ? "image/jpeg" : "image/png";
+      return new File([bytes], mime === "image/jpeg" ? "word-paste.jpg" : "word-paste.png", { type: mime });
+    }
+
+    function clipboardHasImagePayload(clipboardData) {
+      if (!clipboardData) return false;
+      if (firstImageFileFromClipboardData(clipboardData)) return true;
+      if (extractImageDataFromHtml(clipboardData.getData("text/html") || "")) return true;
+      if (extractImageFileFromRtf(clipboardData.getData("text/rtf") || "")) return true;
+      const html = clipboardData.getData("text/html") || "";
+      if (/<img\b/i.test(html) && /file:\/\/\//i.test(html)) return true;
+      if (/v:imagedata|v\\:imagedata|<v:imagedata/i.test(html)) return true;
+      const rtf = clipboardData.getData("text/rtf") || "";
+      return /\\(pngblip|jpegblip|jpeblip)\b/i.test(rtf);
+    }
+
+    function clipboardImagePasteFromWord(clipboardData) {
+      const html = clipboardData?.getData("text/html") || "";
+      const rtf = clipboardData?.getData("text/rtf") || "";
+      return /file:\/\/\//i.test(html) || /\\(pngblip|jpegblip|jpeblip)\b/i.test(rtf) || /word\.document|microsoft word/i.test(html);
+    }
+
+    async function readClipboardImageFileAsync() {
+      if (!navigator.clipboard?.read) return null;
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imageType = (item.types || []).find(t => t.startsWith("image/"));
+          if (!imageType) continue;
+          const blob = await item.getType(imageType);
+          if (!blob || !blob.size) continue;
+          const ext = imageType.includes("jpeg") ? "jpg" : "png";
+          return new File([blob], `clipboard.${ext}`, { type: blob.type || imageType });
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    async function resolvePastedImageFromClipboard(clipboardData) {
+      const directFile = firstImageFileFromClipboardData(clipboardData);
+      if (directFile) return directFile;
+      const htmlSrc = firstImageSrcFromClipboardHtml(clipboardData);
+      if (htmlSrc) return htmlSrc;
+      const rtfFile = extractImageFileFromRtf(clipboardData?.getData("text/rtf") || "");
+      if (rtfFile) return rtfFile;
+      if (clipboardImagePasteFromWord(clipboardData)) {
+        const fromApi = await readClipboardImageFileAsync();
+        if (fromApi) return fromApi;
+      }
+      return null;
     }
 
     async function resolvePastedImageSrc(source) {
@@ -6647,12 +6895,58 @@
       insertPastedTableBlocks([{ headers, rows }]);
     }
 
-    function tableAddRow(bi) {
+    function tableInsertRow(bi, insertAt) {
       const block = currentPage().blocks?.[bi];
       if (!block || block.type !== "table") return;
       const cols = Math.max(1, (block.headers || []).length);
       block.rows = block.rows || [];
-      block.rows.push(Array(cols).fill(""));
+      const at = Math.max(0, Math.min(insertAt, block.rows.length));
+      block.rows.splice(at, 0, Array(cols).fill(""));
+      state._focusTableCell = { bi, row: at, col: 0, part: "cell" };
+      saveContent();
+      render();
+    }
+
+    function tableAddRow(bi) {
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      const focus = tableFocusCtx(bi);
+      const insertAt =
+        focus.part === "cell" && focus.row >= 0 ? focus.row + 1 : (block.rows || []).length;
+      tableInsertRow(bi, insertAt);
+    }
+
+    function tableDeleteRow(bi, rowIndex) {
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      block.rows = block.rows || [];
+      const ri = Number(rowIndex);
+      if (Number.isNaN(ri) || ri < 0) return;
+      if (block.rows.length <= 1) {
+        const cols = Math.max(1, (block.headers || []).length);
+        block.rows[0] = Array(cols).fill("");
+      } else {
+        block.rows.splice(ri, 1);
+        const nextRow = Math.min(ri, block.rows.length - 1);
+        state._focusTableCell = { bi, row: nextRow, col: 0, part: "cell" };
+      }
+      saveContent();
+      render();
+    }
+
+    function tableInsertCol(bi, insertAt) {
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      block.headers = block.headers || ["A"];
+      const at = Math.max(0, Math.min(insertAt, block.headers.length));
+      block.headers.splice(at, 0, `Col ${block.headers.length + 1}`);
+      block.rows = (block.rows || []).map(r => {
+        const row = r.slice();
+        while (row.length < block.headers.length - 1) row.push("");
+        row.splice(at, 0, "");
+        return row;
+      });
+      state._focusTableCell = { bi, row: 0, col: at, part: "h" };
       saveContent();
       render();
     }
@@ -6660,16 +6954,51 @@
     function tableAddCol(bi) {
       const block = currentPage().blocks?.[bi];
       if (!block || block.type !== "table") return;
-      block.headers = block.headers || [];
-      block.headers.push(`Col ${block.headers.length + 1}`);
-      block.rows = (block.rows || []).map(r => {
-        const row = r.slice();
-        while (row.length < block.headers.length) row.push("");
-        row.push("");
-        return row;
-      });
+      const focus = tableFocusCtx(bi);
+      const insertAt =
+        focus.col >= 0 ? focus.col + 1 : Math.max(0, (block.headers || []).length);
+      tableInsertCol(bi, insertAt);
+    }
+
+    function tableDeleteCol(bi, colIndex) {
+      const block = currentPage().blocks?.[bi];
+      if (!block || block.type !== "table") return;
+      block.headers = block.headers || ["A"];
+      const ci = Number(colIndex);
+      if (Number.isNaN(ci) || ci < 0) return;
+      if (block.headers.length <= 1) {
+        block.headers[0] = "";
+        block.rows = (block.rows || []).map(() => [""]);
+      } else {
+        block.headers.splice(ci, 1);
+        block.rows = (block.rows || []).map(r => {
+          const row = (r || []).slice();
+          row.splice(ci, 1);
+          return row;
+        });
+        const nextCol = Math.min(ci, block.headers.length - 1);
+        state._focusTableCell = { bi, row: 0, col: nextCol, part: "h" };
+      }
       saveContent();
       render();
+    }
+
+    function tableDeleteRowAtFocus(bi) {
+      const focus = tableFocusCtx(bi);
+      const row = focus.part === "cell" && focus.row >= 0 ? focus.row : (currentPage().blocks?.[bi]?.rows?.length || 1) - 1;
+      tableDeleteRow(bi, row);
+    }
+
+    function tableDeleteColAtFocus(bi) {
+      const focus = tableFocusCtx(bi);
+      const col = focus.col >= 0 ? focus.col : 0;
+      tableDeleteCol(bi, col);
+    }
+
+    function tableRowDomIsEmpty(rowEl) {
+      if (!rowEl) return false;
+      const cells = rowEl.querySelectorAll("[data-t-part='cell']");
+      return [...cells].every(c => !c.innerText.trim());
     }
 
     function syncTableCellFromTarget(el) {
@@ -6997,7 +7326,7 @@
         return;
       }
       if (state.compose) {
-        const mutates = e.target.closest("[data-preset], [data-add-inline], [data-del-inline], [data-move-block], [data-add-slide], [data-add-continuation], [data-del-slide], [data-add-q], [data-set-correct], [data-add-opt], [data-del-opt], [data-del-q], [data-equip-remove], [data-equip-slide], [data-del-toc-entry], [data-move-toc-page], [data-move-chapter], [data-move-group], [data-move-outline-page], [data-clear-photo], [data-table-add-row], [data-table-add-col], [data-clear-inline-image], [data-inline-image-align]");
+        const mutates = e.target.closest("[data-preset], [data-add-inline], [data-del-inline], [data-move-block], [data-add-slide], [data-add-continuation], [data-del-slide], [data-add-q], [data-set-correct], [data-add-opt], [data-del-opt], [data-del-q], [data-equip-remove], [data-equip-slide], [data-del-toc-entry], [data-move-toc-page], [data-move-chapter], [data-move-group], [data-move-outline-page], [data-clear-photo], [data-table-add-row], [data-table-add-col], [data-table-del-row], [data-table-del-col], [data-table-del-row-focus], [data-table-del-col-focus], [data-clear-inline-image], [data-inline-image-align]");
         if (mutates) remember();
         const equipRemove = e.target.closest("[data-equip-remove]");
         if (equipRemove) {
@@ -7147,6 +7476,36 @@
         if (tableAddColBtn) {
           e.preventDefault();
           tableAddCol(Number(tableAddColBtn.getAttribute("data-table-add-col")));
+          return;
+        }
+        const tableDelRowBtn = e.target.closest("[data-table-del-row]");
+        if (tableDelRowBtn) {
+          e.preventDefault();
+          tableDeleteRow(
+            Number(tableDelRowBtn.getAttribute("data-table-del-row")),
+            Number(tableDelRowBtn.getAttribute("data-row")),
+          );
+          return;
+        }
+        const tableDelColBtn = e.target.closest("[data-table-del-col]");
+        if (tableDelColBtn) {
+          e.preventDefault();
+          tableDeleteCol(
+            Number(tableDelColBtn.getAttribute("data-table-del-col")),
+            Number(tableDelColBtn.getAttribute("data-col")),
+          );
+          return;
+        }
+        const tableDelRowFocus = e.target.closest("[data-table-del-row-focus]");
+        if (tableDelRowFocus) {
+          e.preventDefault();
+          tableDeleteRowAtFocus(Number(tableDelRowFocus.getAttribute("data-table-del-row-focus")));
+          return;
+        }
+        const tableDelColFocus = e.target.closest("[data-table-del-col-focus]");
+        if (tableDelColFocus) {
+          e.preventDefault();
+          tableDeleteColAtFocus(Number(tableDelColFocus.getAttribute("data-table-del-col-focus")));
           return;
         }
         const imgAlign = e.target.closest("[data-inline-image-align]");
