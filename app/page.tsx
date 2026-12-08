@@ -13,9 +13,9 @@ const WORKSPACE_MODULES = [
     text: "Equipos de planta, inventario y consulta por sistema.",
   },
   {
-    href: "/antes-del-arranque",
-    title: "Antes del arranque",
-    text: "Condiciones previas, permisos y enlaces a manuales de arranque.",
+    href: "/operacion/comisionamiento",
+    title: "Comisionamiento",
+    text: "Etapas MC y precomisionamiento con actividades, estados y avance.",
   },
   {
     href: "/manuals",

@@ -23,6 +23,10 @@ export default async function OperacionPage() {
           <strong>Equipos</strong>
           <span>Inventario con código, categoría, sistema y datos técnicos configurables.</span>
         </Link>
+        <Link className="desk-card" href="/operacion/comisionamiento">
+          <strong>Comisionamiento</strong>
+          <span>Mechanical completion, precomisionamiento y actividades con tablas dinámicas.</span>
+        </Link>
       </div>
     </Desk>
   );

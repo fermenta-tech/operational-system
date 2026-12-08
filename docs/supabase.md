@@ -53,6 +53,21 @@ npm run db:migrate:equipment
 
 RLS activo para acceso directo desde cliente autenticado; las rutas Next.js usan service role en servidor y validan sesión.
 
+### Tablas de comisionamiento (operación)
+
+| Tabla | Uso |
+| --- | --- |
+| `commissioning_stages` | Etapas (Mechanical Completion, Precomisionamiento, …) |
+| `commissioning_tables` | Tablas dinámicas por etapa |
+| `commissioning_column_defs` | Columnas configurables por tabla |
+| `commissioning_rows` | Registros con `cells` jsonb |
+
+Migración: [`supabase/migrations/006_commissioning.sql`](../supabase/migrations/006_commissioning.sql) — incluye datos de ejemplo (8 + 17 actividades).
+
+```bash
+npm run db:migrate:commissioning
+```
+
 ## API Next.js
 
 | Método | Ruta | Auth | Uso |

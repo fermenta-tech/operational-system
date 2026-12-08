@@ -10,7 +10,7 @@ type Props = {
 
 const LINKS = [
   { href: "/operacion", label: "Operación", prefix: "/operacion" },
-  { href: "/antes-del-arranque", label: "Antes del arranque", prefix: "/antes-del-arranque" },
+  { href: "/operacion/comisionamiento", label: "Comisionamiento", prefix: "/operacion/comisionamiento" },
   { href: "/manuals", label: "Manuales", prefix: "/manuals" },
 ] as const;
 
