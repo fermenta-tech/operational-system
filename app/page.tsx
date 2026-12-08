@@ -6,6 +6,24 @@ import { readPublicBrand } from "@/lib/workspace/store";
 
 export const dynamic = "force-dynamic";
 
+const WORKSPACE_MODULES = [
+  {
+    href: "/operacion",
+    title: "Operación",
+    text: "Equipos de planta, inventario y consulta por sistema.",
+  },
+  {
+    href: "/antes-del-arranque",
+    title: "Antes del arranque",
+    text: "Condiciones previas, permisos y enlaces a manuales de arranque.",
+  },
+  {
+    href: "/manuals",
+    title: "Manuales",
+    text: "Trabaja borradores, publica e invita operadores (admin) o consulta publicados.",
+  },
+];
+
 const ADMIN_MODULES = [
   {
     href: "/marca",
@@ -17,11 +35,6 @@ const ADMIN_MODULES = [
     title: "Usuarios",
     text: "Crea cuentas, cambia contraseñas y elige administrador u operador.",
   },
-  {
-    href: "/manuals",
-    title: "Manuales",
-    text: "Trabaja borradores y publícalos invitando a quién puede verlos.",
-  },
 ];
 
 export default async function HomePage() {
@@ -30,14 +43,12 @@ export default async function HomePage() {
   const brandInfo = await readPublicBrand();
   const modules =
     session.role === "admin"
-      ? ADMIN_MODULES
-      : [
-          {
-            href: "/manuals",
-            title: "Manuales",
-            text: "Aquí están los manuales publicados a los que te invitaron.",
-          },
-        ];
+      ? [...WORKSPACE_MODULES.filter((m) => m.href !== "/manuals"), ...ADMIN_MODULES]
+      : WORKSPACE_MODULES.map((m) =>
+          m.href === "/manuals"
+            ? { ...m, text: "Manuales publicados a los que te invitaron." }
+            : m,
+        );
 
   return (
     <Desk

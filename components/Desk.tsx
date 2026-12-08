@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { brand, onPrimary } from "@/lib/brand";
 import type { PublicBrand, SessionUser } from "@/lib/workspace/types";
+import { WorkspaceNav } from "@/components/WorkspaceNav";
 
 type Props = {
   session: SessionUser;
@@ -42,6 +43,7 @@ export function Desk({ session, brandInfo, title, lede, children }: Props) {
           </button>
         </div>
       </header>
+      <WorkspaceNav role={session.role} />
       <main className="desk-main">
         <h1>{title}</h1>
         {lede ? <p className="desk-lede">{lede}</p> : null}

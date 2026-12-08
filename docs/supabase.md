@@ -36,6 +36,21 @@ Login en `/login` → Supabase Auth email/password. La sesión viaja en cookies 
 
 Migración: [`supabase/migrations/001_manuals.sql`](../supabase/migrations/001_manuals.sql)
 
+### Tablas de equipos (operación)
+
+| Tabla | Uso |
+| --- | --- |
+| `equipment_items` | Inventario (campos fijos + `extra` jsonb) |
+| `equipment_field_defs` | Campos dinámicos definidos por el admin |
+| `equipment_systems` | Catálogo de sistemas (Agua, Gas, …) |
+
+Migración: [`supabase/migrations/005_equipment.sql`](../supabase/migrations/005_equipment.sql)
+
+```bash
+npm run db:migrate:equipment
+# requiere SUPABASE_ACCESS_TOKEN o DATABASE_URL (ver script)
+```
+
 RLS activo para acceso directo desde cliente autenticado; las rutas Next.js usan service role en servidor y validan sesión.
 
 ## API Next.js
